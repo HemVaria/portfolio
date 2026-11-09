@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import Link from "next/link"
 import type Matter from "matter-js"
 import { dL, FINE, focus, label, Scramble, usePrefersMotion } from "./kit"
 
@@ -26,6 +27,44 @@ const ICONS: Record<string, string> = {
   "Google Colab": "googlecolab", Git: "git", GitHub: "github", Figma: "figma",
 }
 
+// What each tool is for, for the filter row.
+const CATS: Record<string, string[]> = {
+  AI: ["Claude Code", "MCP", "Agentic AI", "Generative AI", "Hermes Agent", "Whisper", "YOLOv8", "BLIP", "OpenCV", "TensorFlow", "Hugging Face", "OpenRouter", "GLM", "Gradio", "Vapi", "Google Antigravity"],
+  Automation: ["n8n", "Cloudflare Workers", "GitHub Actions", "Twilio", "Shopify", "Shiprocket", "Meta Marketing API", "Microsoft Graph", "Resend", "DataForSEO", "SEO Tools"],
+  Web: ["Next.js", "React", "Node.js", "JavaScript", "HTML", "CSS", "Astro", "Strapi", "Git", "GitHub", "VS Code", "Google Cloud"],
+  Data: ["D1", "KV", "PostgreSQL", "Prisma", "Supabase", "Firebase", "Python", "Power BI", "Google Colab"],
+  Media: ["Remotion", "Figma", "Canva", "Photoshop", "Premiere Pro", "CapCut", "Filmora"],
+}
+const catOf = (t: string) => Object.keys(CATS).find((c) => CATS[c].includes(t))
+
+// Where a tool shows up in the case studies. Copied from the `stack` lists in lib/work.ts
+// (importing that file would ship every case study's text in this bundle); keep them in sync.
+const STUDY = {
+  meta: ["meta-ads-automation", "Performance Marketing Automation"],
+  shop: ["ecommerce-order-automation", "E-commerce Order and Shipping Automation"],
+  voice: ["ai-voice-sales-agent", "AI Sales Voice Agent and Lead Funnel"],
+  seo: ["content-seo-automation", "Content and SEO Automation Engine"],
+  hr: ["hr-automation-platform", "HR Automation Platform"],
+  rev: ["revtrack-gst-invoicing", "RevTrack"],
+} as const
+const USED: Record<string, (typeof STUDY)[keyof typeof STUDY][]> = {
+  "Claude Code": [STUDY.meta, STUDY.seo],
+  "Meta Marketing API": [STUDY.meta],
+  Whisper: [STUDY.meta],
+  "Cloudflare Workers": [STUDY.shop, STUDY.voice, STUDY.seo],
+  KV: [STUDY.shop],
+  D1: [STUDY.voice],
+  Shopify: [STUDY.shop],
+  Shiprocket: [STUDY.shop],
+  Resend: [STUDY.shop],
+  Vapi: [STUDY.voice],
+  "GitHub Actions": [STUDY.seo],
+  DataForSEO: [STUDY.seo],
+  "Microsoft Graph": [STUDY.hr],
+  PostgreSQL: [STUDY.hr],
+  "Next.js": [STUDY.rev],
+}
+
 const tone = (t: string) =>
   t === "Claude Code" || t === "n8n"
     ? "bg-[#2B3BFF] text-white border-[#2B3BFF]"
@@ -42,7 +81,10 @@ export default function StackPile() {
   const listRef = useRef<HTMLUListElement>(null)
   const lib = useRef<typeof Matter | null>(null)
   const reset = useRef<() => void>(() => {})
+  const jump = useRef<(names: string[]) => void>(() => {})
   const [live, setLive] = useState(false)
+  const [cat, setCat] = useState<string | null>(null)
+  const [pick, setPick] = useState<string | null>(null)
   const motion = usePrefersMotion()
 
   // Load matter-js only when the pile nears view.
@@ -131,6 +173,14 @@ export default function StackPile() {
         M.Body.setAngularVelocity(b, 0)
       })
 
+    // Chips in the chosen category leap out of the pile.
+    jump.current = (names) =>
+      bodies.forEach((b, i) => {
+        if (!names.includes(TOOLS[i])) return
+        M.Body.setVelocity(b, { x: rand(-3, 3), y: -rand(12, 18) })
+        M.Body.setAngularVelocity(b, rand(-0.1, 0.1))
+      })
+
     const bump = (e: PointerEvent) => {
       const b = bodies[items.indexOf(e.currentTarget as HTMLElement)]
       M.Body.setVelocity(b, { x: rand(-6, 6), y: -14 })
@@ -177,18 +227,40 @@ export default function StackPile() {
       }
       teardown()
       reset.current = () => {}
+      jump.current = () => {}
     }
   }, [live])
+
+  // A tap (not a drag) on a chip opens its card.
+  const down = useRef({ x: 0, y: 0, t: 0 })
+  const choose = (c: string | null) => {
+    setCat(c)
+    if (c) jump.current(CATS[c])
+  }
+  const used = pick ? USED[pick] : undefined
 
   return (
     <section id="tools" className="scroll-mt-20 px-5 pt-20 md:px-12 md:pt-48">
       <Scramble as="h2" text="The tools I reach for." className={`${dL} text-center`} />
-      <div className="mt-6 flex items-center justify-center gap-4">
+      <div role="group" aria-label="Filter tools" className="mt-8 flex flex-wrap justify-center gap-2">
+        {[null, ...Object.keys(CATS)].map((c) => (
+          <button
+            key={c ?? "All"}
+            type="button"
+            aria-pressed={cat === c}
+            onClick={() => choose(c)}
+            className={`${label} ${focus} min-h-11 border px-4 transition-colors ${cat === c ? "border-[#2B3BFF] bg-[#2B3BFF] text-white" : "border-[#111] hover:bg-[#111] hover:text-[#F2F0EB]"}`}
+          >
+            {c ?? "All"}
+          </button>
+        ))}
+      </div>
+      <div className="mt-4 flex items-center justify-center gap-4">
         {live && (
           <>
             <p className={`${label} text-[#5E5B55]`}>
-              <span className="hidden [@media(hover:hover)]:inline">Drag them around.</span>
-              <span className="[@media(hover:hover)]:hidden">Tap one.</span>
+              <span className="hidden [@media(hover:hover)]:inline">Drag them around. Click one for where I used it.</span>
+              <span className="[@media(hover:hover)]:hidden">Tap one for where I used it.</span>
             </p>
             <button
               type="button"
@@ -200,19 +272,68 @@ export default function StackPile() {
           </>
         )}
       </div>
+      <div className="relative mt-10">
+      {pick && (
+        <div
+          role="dialog"
+          aria-labelledby="tool-card"
+          className="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] left-1/2 z-40 w-[min(92%,440px)] -translate-x-1/2 border border-[#111] bg-[#F2F0EB] p-5"
+        >
+          <div className="flex items-start justify-between gap-4">
+            <p className={`${label} text-[#5E5B55]`}>{catOf(pick) ?? "Tool"}</p>
+            <button type="button" onClick={() => setPick(null)} className={`${label} ${focus} -mt-3 -mr-2 min-h-11 px-2`}>
+              Close
+            </button>
+          </div>
+          <h3 id="tool-card" className="text-2xl font-semibold tracking-[-0.02em]">
+            {pick}
+          </h3>
+          {used ? (
+            <>
+              <p className={`${label} mt-4 text-[#5E5B55]`}>Used in</p>
+              <ul className="mt-2 border-t border-[#111]/20">
+                {used.map(([slug, name]) => (
+                  <li key={slug} className="border-b border-[#111]/20">
+                    <Link href={`/work/${slug}`} className={`${focus} group flex min-h-11 items-center justify-between gap-4 py-2 hover:text-[#2B3BFF]`}>
+                      {name}
+                      <span aria-hidden className="transition-transform group-hover:translate-x-1">→</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <p className="mt-3 text-sm text-[#5E5B55]">Part of my everyday kit. No case study written up for it yet.</p>
+          )}
+        </div>
+      )}
       <ul
         ref={listRef}
         aria-label="Tools"
         className={
           live
-            ? "relative mt-12 -mx-5 h-[110svh] min-h-[720px] overflow-hidden border-y border-[#111] md:-mx-12 md:h-svh md:min-h-[640px]"
-            : "mt-12 flex flex-wrap justify-center gap-3 py-24"
+            ? "relative -mx-5 h-[110svh] min-h-[720px] overflow-hidden border-y border-[#111] md:-mx-12 md:h-svh md:min-h-[640px]"
+            : "flex flex-wrap justify-center gap-3 py-24"
         }
       >
         {TOOLS.map((t) => (
           <li
             key={t}
-            className={`border border-[#111] px-3 py-1.5 text-[clamp(0.875rem,1.7vw,1.3rem)] md:px-4 md:py-2 font-semibold whitespace-nowrap select-none ${tone(t)} ${live ? "absolute top-0 left-0 cursor-grab touch-manipulation will-change-transform" : ""}`}
+            tabIndex={0}
+            role="button"
+            aria-pressed={pick === t}
+            onPointerDown={(e) => (down.current = { x: e.clientX, y: e.clientY, t: performance.now() })}
+            onPointerUp={(e) => {
+              const d = down.current
+              if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6 && performance.now() - d.t < 350) setPick(t)
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault()
+                setPick(t)
+              }
+            }}
+            className={`${focus} border border-[#111] px-3 py-1.5 text-[clamp(0.875rem,1.7vw,1.3rem)] md:px-4 md:py-2 font-semibold whitespace-nowrap select-none transition-[opacity,box-shadow] duration-300 ${tone(t)} ${live ? "absolute top-0 left-0 cursor-grab touch-manipulation will-change-transform" : ""} ${cat && !CATS[cat].includes(t) ? "opacity-20" : ""} ${(cat && CATS[cat].includes(t)) || pick === t ? "shadow-[0_0_0_3px_#2B3BFF]" : ""}`}
           >
             {ICONS[t] && (
               // eslint-disable-next-line @next/next/no-img-element
@@ -229,6 +350,7 @@ export default function StackPile() {
           </li>
         ))}
       </ul>
+      </div>
     </section>
   )
 }

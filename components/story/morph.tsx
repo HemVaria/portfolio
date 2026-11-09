@@ -160,7 +160,7 @@ export default function Morph({ className = "" }: { className?: string }) {
   }, [])
 
   return (
-    <div ref={wrap} className={`relative w-full cursor-grab touch-pan-y select-none ${className}`}>
+    <div ref={wrap} data-morph className={`relative w-full cursor-grab touch-pan-y select-none ${className}`}>
       <canvas ref={canvas} aria-hidden className="absolute inset-0 h-full w-full" />
     </div>
   )

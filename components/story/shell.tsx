@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState, type ReactNode } from "react"
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import Link from "next/link"
 import gsap from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
@@ -122,7 +122,7 @@ export function Menu() {
               <span className="absolute inset-0 animate-ping rounded-full bg-[#2B3BFF] opacity-60 motion-reduce:animate-none" />
               <span className="relative size-2 rounded-full bg-[#2B3BFF]" />
             </span>
-            Available for projects
+            <Status />
             <span aria-hidden className="text-[#111]/30">/</span>
             <span className="text-[#5E5B55]">
               <Clock />
@@ -202,6 +202,27 @@ export function Menu() {
 }
 
 // Local time in India, ticking (from the old footer).
+// Agents report what they're doing here ("3 agents building…"); otherwise it shows availability.
+// Layout effect so the listener is attached before the hero's agents start (they run in a layout effect too).
+function Status() {
+  const [msg, setMsg] = useState<string | null>(null)
+  useLayoutEffect(() => {
+    let t = 0
+    const on = (e: Event) => {
+      const d = (e as CustomEvent<{ text: string | null; ttl?: number }>).detail
+      clearTimeout(t)
+      setMsg(d.text)
+      if (d.ttl) t = window.setTimeout(() => setMsg(null), d.ttl)
+    }
+    addEventListener("agents:status", on)
+    return () => {
+      removeEventListener("agents:status", on)
+      clearTimeout(t)
+    }
+  }, [])
+  return <span aria-live="polite">{msg ?? "Available for projects"}</span>
+}
+
 export function Clock() {
   const [t, setT] = useState("")
   useEffect(() => {
@@ -215,6 +236,13 @@ export function Clock() {
 }
 
 export function Footer() {
+  // The Courier agent in "Your turn." delivers the visitor's idea here; it is attached to the WhatsApp link.
+  const [idea, setIdea] = useState("")
+  useEffect(() => {
+    const on = (e: Event) => setIdea((e as CustomEvent<{ text: string }>).detail.text)
+    addEventListener("agents:idea", on)
+    return () => removeEventListener("agents:idea", on)
+  }, [])
   return (
     <footer
       id="talk"
@@ -235,14 +263,23 @@ export function Footer() {
               <span className={`${label} text-[#5E5B55]`}>{c.detail}</span>
             </li>
           ))}
-          {contacts.map(({ text, detail, ...a }) => (
-            <li key={text} className={row}>
-              <a {...a} className={rowLink(dM)}>
-                <ScatterText text={text} />
-              </a>
-              <span className={`${label} text-right text-[#5E5B55]`}>{detail}</span>
-            </li>
-          ))}
+          {contacts.map(({ text, detail, ...a }) => {
+            const mine = text === "WhatsApp" && idea
+            return (
+              <li key={text} className={row}>
+                <a
+                  {...a}
+                  href={mine ? `${a.href}?text=${encodeURIComponent(`Hi Hem, I'd like to build this: ${idea}`)}` : a.href}
+                  className={rowLink(dM)}
+                >
+                  <ScatterText text={text} />
+                </a>
+                <span className={`${label} max-w-[55%] text-right ${mine ? "text-[#2B3BFF]" : "text-[#5E5B55]"}`}>
+                  {mine ? `Your idea is attached: ${idea.toLowerCase()}` : detail}
+                </span>
+              </li>
+            )
+          })}
         </ul>
       </div>
       <div className={`${label} flex flex-col items-start gap-2 pt-8 md:flex-row md:items-center md:justify-between`}>

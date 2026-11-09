@@ -30,11 +30,13 @@ export function Scramble({
   as: Tag = "span",
   className,
   trigger = "view",
+  agent,
 }: {
   text: string
   as?: ElementType
   className?: string
   trigger?: "load" | "view"
+  agent?: string
 }) {
   const ref = useRef<HTMLSpanElement>(null)
   const motion = usePrefersMotion()
@@ -96,7 +98,7 @@ export function Scramble({
   }, [text, trigger, motion])
 
   return (
-    <Tag className={className}>
+    <Tag className={className} data-agent={agent}>
       <span className="sr-only">{text}</span>
       <span aria-hidden className="relative inline-block">
         <span className="invisible">{text}</span>

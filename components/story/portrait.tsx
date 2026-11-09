@@ -1,29 +1,24 @@
 "use client"
 
 import { useEffect, useRef } from "react"
+import gsap from "gsap"
+import { BAYER, BLUE, click, flyTo, INK, makeAgent, wait, type Agent } from "./agents"
 import { dL, label } from "./kit"
 
 const SRC = "/images/design-mode/497194244_18163154437353224_7281199870403729748_n.jpg"
 const CELL = 3 // CSS px per dither dot, same as the hero shape
 
-// 8x8 Bayer matrix, the same ordered dither the shape uses.
-const BAYER = (() => {
-  const b2 = (x: number, y: number) => ((x & 1) * 2 + (y & 1) * 3) % 4
-  const m: number[] = []
-  for (let y = 0; y < 8; y++)
-    for (let x = 0; x < 8; x++) m.push((b2(x >> 2, y >> 2) + b2(x >> 1, y >> 1) * 4 + b2(x, y) * 16 + 0.5) / 64)
-  return m
-})()
-
-// The portrait as a 1-bit dither. It "develops" when it scrolls in; a lens follows the
-// pointer and shows the real photo underneath.
+// The portrait as a 1-bit dither. When it scrolls in, three agents paint it on in loose strokes;
+// a lens follows the pointer and shows the real photo underneath.
 export default function Portrait() {
   const box = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
+  const layer = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const el = box.current!
     const cv = canvas.current!
+    const root = layer.current!
     const g = cv.getContext("2d")!
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches
     const img = new Image()
@@ -32,12 +27,17 @@ export default function Portrait() {
     let W = 0
     let H = 0
     let lum = new Float32Array(0) // luminance per dither cell
+    let paint = new Float32Array(0) // how much each cell has been painted, 0 to 1
+    let grain = new Float32Array(0) // fixed noise per cell so brush edges look ragged
     let cols = 0
     let rows = 0
     const dots = document.createElement("canvas")
     const lens = { x: 0, y: 0, tx: 0, ty: 0, r: 0, tr: 0 }
-    let develop = reduce ? 1 : 0 // 0 blank paper, 1 fully developed
+    const fill = { v: reduce ? 1 : 0 } // final pass that fills whatever the brushes missed
+    let painting = false
+    let started = false
     let raf = 0
+    const brushes: { a: Agent; down: boolean; x: number; y: number }[] = []
 
     // Cover-crop source rect for the box aspect.
     const crop = () => {
@@ -67,26 +67,55 @@ export default function Portrait() {
         const l = (0.299 * px[i * 4] + 0.587 * px[i * 4 + 1] + 0.114 * px[i * 4 + 2]) / 255
         lum[i] = Math.min(1, Math.max(0, (l - 0.5) * 1.3 + 0.66)) // a little contrast for the dither
       }
+      // ponytail: a resize mid-paint restarts the strokes' canvas; the final fill still completes it.
+      paint = new Float32Array(cols * rows)
+      grain = Float32Array.from({ length: cols * rows }, Math.random)
       dots.width = cols
       dots.height = rows
       paintDots()
       draw()
     }
 
-    // Threshold the luminance; `develop` lifts the bias so the print fades in from paper.
+    // Threshold the luminance; unpainted cells get a bias that keeps them paper.
     function paintDots() {
       const d = dots.getContext("2d")!
       const out = d.createImageData(cols, rows)
-      const bias = (1 - develop) * 1.1
       for (let y = 0; y < rows; y++)
         for (let x = 0; x < cols; x++) {
           const i = y * cols + x
+          const bias = (1 - Math.max(paint[i], fill.v)) * 1.1
           if (lum[i] + bias <= BAYER[(y & 7) * 8 + (x & 7)]) {
             out.data[i * 4] = out.data[i * 4 + 1] = out.data[i * 4 + 2] = 17
             out.data[i * 4 + 3] = 255
           }
         }
       d.putImageData(out, 0, 0)
+    }
+
+    // One dab of a round brush with a soft, grainy edge, in CSS px.
+    function dab(px: number, py: number) {
+      const rc = (Math.max(W, H) * 0.08) / CELL
+      const cx = px / CELL
+      const cy = py / CELL
+      for (let y = Math.max(0, Math.floor(cy - rc * 1.2)); y < Math.min(rows, cy + rc * 1.2); y++)
+        for (let x = Math.max(0, Math.floor(cx - rc * 1.2)); x < Math.min(cols, cx + rc * 1.2); x++) {
+          const i = y * cols + x
+          const v = (1.15 - Math.hypot(x - cx, y - cy) / rc) * 2.2 - grain[i] * 0.6
+          if (v > paint[i]) paint[i] = Math.min(1, v)
+        }
+    }
+    // Brushes that are down paint the whole path since the last frame, so fast moves leave no gaps.
+    const tick = () => {
+      for (const b of brushes) {
+        const x = gsap.getProperty(b.a.el, "x") as number
+        const y = gsap.getProperty(b.a.el, "y") as number
+        if (b.down) {
+          const steps = Math.max(1, Math.ceil(Math.hypot(x - b.x, y - b.y) / (Math.max(W, H) * 0.025)))
+          for (let s = 1; s <= steps; s++) dab(b.x + ((x - b.x) * s) / steps, b.y + ((y - b.y) * s) / steps)
+        }
+        b.x = x
+        b.y = y
+      }
     }
 
     function draw() {
@@ -116,17 +145,56 @@ export default function Portrait() {
       lens.x += (lens.tx - lens.x) * k
       lens.y += (lens.ty - lens.y) * k
       lens.r += (lens.tr - lens.r) * k
-      let busy = Math.abs(lens.tx - lens.x) + Math.abs(lens.ty - lens.y) + Math.abs(lens.tr - lens.r) > 0.3
-      if (develop < 1) {
-        develop = Math.min(1, develop + 0.018)
-        paintDots()
-        busy = true
-      }
+      const busy = painting || Math.abs(lens.tx - lens.x) + Math.abs(lens.ty - lens.y) + Math.abs(lens.tr - lens.r) > 0.3
+      if (painting) paintDots()
       draw()
       if (busy) raf = requestAnimationFrame(frame)
     }
     const kick = () => {
       if (!raf) raf = requestAnimationFrame(frame)
+    }
+
+    // Each agent takes a horizontal band and zigzags across it with the brush down.
+    async function paintIn() {
+      if (started) return
+      started = true
+      painting = true
+      gsap.ticker.add(tick)
+      kick()
+      const crew = ["Sketch", "Shade", "Detail"].map((n, i) => makeAgent(root, n, i % 2 ? BLUE : INK))
+      await Promise.all(
+        crew.map(async (a, i) => {
+          const b = { a, down: false, x: 0, y: 0 }
+          brushes.push(b)
+          const top = H * (i / 3) - H * 0.04
+          const band = H / 3 + H * 0.08
+          const fromLeft = i % 2 === 0
+          const pts = [0, 1, 2, 3, 4].map((k) => ({
+            x: W * ((k % 2 === 0) === fromLeft ? 0.06 : 0.94) + (Math.random() - 0.5) * W * 0.06,
+            y: top + (band * k) / 4 + (Math.random() - 0.5) * H * 0.03,
+          }))
+          gsap.set(a.el, { x: fromLeft ? -40 : W + 40, y: pts[0].y, autoAlpha: 1 })
+          await wait(i * 0.35)
+          await flyTo(a, pts[0].x, pts[0].y, W)
+          await click(a, root)
+          b.down = true
+          for (const p of pts.slice(1)) await flyTo(a, p.x, p.y, W)
+          b.down = false
+          await flyTo(a, fromLeft ? W + 60 : -60, pts[4].y - 30, W)
+          a.el.remove()
+        }),
+      )
+      gsap.to(fill, {
+        v: 1,
+        duration: 0.7,
+        ease: "power2.inOut",
+        onComplete: () => {
+          painting = false
+          gsap.ticker.remove(tick)
+          paintDots()
+          kick()
+        },
+      })
     }
 
     const move = (e: PointerEvent) => {
@@ -148,10 +216,10 @@ export default function Portrait() {
     el.addEventListener("pointerdown", move)
     el.addEventListener("pointerleave", leave)
 
-    // Develop once, the first time it scrolls into view.
+    // Paint it in the first time it scrolls into view.
     const io = new IntersectionObserver(
       ([e]) => {
-        if (e.isIntersecting && develop < 1) kick()
+        if (e.isIntersecting && !reduce) paintIn()
       },
       { threshold: 0.35 },
     )
@@ -164,6 +232,10 @@ export default function Portrait() {
 
     return () => {
       cancelAnimationFrame(raf)
+      gsap.ticker.remove(tick)
+      brushes.forEach((b) => gsap.killTweensOf([b.a.el, b.a.push]))
+      gsap.killTweensOf(fill)
+      root.replaceChildren()
       io.disconnect()
       ro.disconnect()
       el.removeEventListener("pointermove", move)
@@ -186,6 +258,7 @@ export default function Portrait() {
         className="relative mt-10 aspect-square w-full cursor-none touch-pan-y select-none md:col-span-6 md:col-start-7 md:mt-0 md:max-h-[80vh]"
       >
         <canvas ref={canvas} role="img" aria-label="Portrait of Hem Varia" className="absolute inset-0 size-full" />
+        <div ref={layer} aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden" />
       </div>
     </section>
   )

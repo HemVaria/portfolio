@@ -1,9 +1,9 @@
 "use client"
 
 import { useEffect, useRef } from "react"
-import gsap from "gsap"
+import AgentBuild from "./agents"
 import Morph from "./morph"
-import { bodyL, dXL, FINE, focus, label, MOTION, Scramble, useMedia, usePrefersMotion } from "./kit"
+import { bodyL, dXL, FINE, focus, label, Scramble, useMedia, usePrefersMotion } from "./kit"
 
 const CELL = 24
 
@@ -13,15 +13,6 @@ export default function Hero() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const motion = usePrefersMotion()
   const trail = useMedia(FINE) && motion
-
-  useEffect(() => {
-    const mm = gsap.matchMedia(ref)
-    mm.add({ motion: MOTION }, (ctx) => {
-      if (!ctx.conditions?.motion) return
-      gsap.from("[data-intro]", { y: 16, opacity: 0, duration: 0.6, ease: "power3.out", stagger: 0.08, delay: 0.5 })
-    })
-    return () => mm.revert()
-  }, [])
 
   useEffect(() => {
     const sec = ref.current
@@ -126,19 +117,21 @@ export default function Hero() {
       ref={ref}
       className="relative flex min-h-svh flex-col justify-between overflow-hidden bg-[linear-gradient(#D9D5CC66_1px,transparent_1px),linear-gradient(90deg,#D9D5CC66_1px,transparent_1px)] bg-[size:24px_24px] px-5 pt-20 pb-8 md:block md:h-svh md:min-h-[600px] md:p-0"
     >
+      <AgentBuild />
       {trail && <canvas ref={canvasRef} aria-hidden className="pointer-events-none absolute inset-0 size-full" />}
       <Scramble
         as="h1"
+        agent="Content"
         text="Hem Varia"
         trigger="load"
         className={`${dXL} relative z-10 max-md:text-[27vw] md:pointer-events-none md:absolute md:bottom-[5vh] md:left-12 md:whitespace-nowrap`}
       />
       <Morph className="z-[5] h-[46svh] md:absolute md:top-20 md:right-0 md:h-[58%] md:w-[44%]" />
       <div className="relative z-10 flex flex-col gap-5 md:absolute md:top-[18vh] md:left-12 md:w-[34ch]">
-        <p data-intro className={bodyL}>
+        <p data-agent="Reports" className={`${bodyL} w-fit`}>
           I build AI tools and automation that take slow, repeated work off people&apos;s hands.
         </p>
-        <div data-intro className="flex flex-col gap-2 md:flex-row">
+        <div data-agent="Follow-up" className="flex flex-col gap-2 md:flex-row">
           <a
             href="#work"
             className={`${label} ${focus} flex min-h-11 items-center justify-center bg-[#111] px-5 py-3 text-[#F2F0EB] hover:bg-[#2B3BFF]`}
@@ -147,6 +140,7 @@ export default function Hero() {
           </a>
           <a
             href="#talk"
+            data-point="Follow-up"
             className={`${label} ${focus} flex min-h-11 items-center justify-center border border-[#111] px-5 py-3 hover:bg-[#111] hover:text-[#F2F0EB]`}
           >
             Let&apos;s talk

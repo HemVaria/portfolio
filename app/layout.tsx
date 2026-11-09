@@ -37,6 +37,15 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* Hides the hero's [data-agent] content before first paint so the agent build never flashes. Safety timeout in case JS fails. */}
+        <style>{`.agents [data-agent]{clip-path:inset(0% 100% 100% 0%)}`}</style>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(matchMedia("(prefers-reduced-motion: no-preference)").matches){var d=document.documentElement;d.classList.add("agents");setTimeout(function(){d.classList.remove("agents")},5000)}}catch(e){}`,
+          }}
+        />
+      </head>
       <body className={`font-sans antialiased ${sans.variable} ${mono.variable}`}>
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} disableTransitionOnChange>
           <SmoothScroll>

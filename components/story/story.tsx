@@ -7,7 +7,8 @@ import Services from "./services"
 import WorkIndex from "./work-index"
 import AutomateGrid from "./automate-grid"
 import BeforeAfter from "./before-after"
-import PixelWord from "./pixel-word"
+import ShipAgents from "./ship-agents"
+import ShipSlide from "./ship-slide"
 import StackPile from "./stack-pile"
 import Portrait from "./portrait"
 
@@ -19,12 +20,13 @@ export default function Story() {
         <Hero />
         <Marquee />
         <Services />
-        <WorkIndex />
         <AutomateGrid />
+        <WorkIndex />
         <BeforeAfter />
-        <PixelWord />
+        <ShipAgents />
         <StackPile />
         <Portrait />
+        <ShipSlide />
       </main>
     </PageShell>
   )
