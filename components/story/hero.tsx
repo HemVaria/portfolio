@@ -1,11 +1,14 @@
 "use client"
 
 import { useEffect, useRef } from "react"
+import dynamic from "next/dynamic"
 import AgentBuild from "./agents"
-import Morph from "./morph"
 import { bodyL, dXL, FINE, focus, label, Scramble, useMedia, usePrefersMotion } from "./kit"
 
 const CELL = 24
+
+// three.js is the biggest script on the page and the sphere isn't needed for first paint, so it loads after hydration.
+const Morph = dynamic(() => import("./morph"), { ssr: false })
 
 
 export default function Hero() {
@@ -126,7 +129,9 @@ export default function Hero() {
         trigger="load"
         className={`${dXL} relative z-10 max-md:text-[27vw] md:pointer-events-none md:absolute md:bottom-[5vh] md:left-12 md:whitespace-nowrap`}
       />
-      <Morph className="z-[5] h-[46svh] md:absolute md:top-20 md:right-0 md:h-[58%] md:w-[44%]" />
+      <div className="z-[5] h-[46svh] md:absolute md:top-20 md:right-0 md:h-[58%] md:w-[44%]">
+        <Morph className="h-full" />
+      </div>
       <div className="relative z-10 flex flex-col gap-5 md:absolute md:top-[18vh] md:left-12 md:w-[34ch]">
         <p data-agent="Reports" className={`${bodyL} w-fit`}>
           I build AI tools and automation that take slow, repeated work off people&apos;s hands.

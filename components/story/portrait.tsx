@@ -5,7 +5,7 @@ import gsap from "gsap"
 import { BAYER, BLUE, click, flyTo, INK, makeAgent, wait, type Agent } from "./agents"
 import { dL, label } from "./kit"
 
-const SRC = "/images/design-mode/497194244_18163154437353224_7281199870403729748_n.jpg"
+const SRC = "/images/portrait.webp"
 const CELL = 3 // CSS px per dither dot, same as the hero shape
 
 // The portrait as a 1-bit dither. When it scrolls in, three agents paint it on in loose strokes;
@@ -22,7 +22,16 @@ export default function Portrait() {
     const g = cv.getContext("2d")!
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches
     const img = new Image()
-    img.src = SRC
+    // The photo only starts downloading when the section is close, so it never competes with the first paint.
+    const near = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return
+        near.disconnect()
+        img.src = SRC
+      },
+      { rootMargin: "900px 0px" },
+    )
+    near.observe(el)
 
     let W = 0
     let H = 0
@@ -231,6 +240,7 @@ export default function Portrait() {
     }
 
     return () => {
+      near.disconnect()
       cancelAnimationFrame(raf)
       gsap.ticker.remove(tick)
       brushes.forEach((b) => gsap.killTweensOf([b.a.el, b.a.push]))

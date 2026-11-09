@@ -82,6 +82,7 @@ export default function StackPile() {
   const lib = useRef<typeof Matter | null>(null)
   const reset = useRef<() => void>(() => {})
   const jump = useRef<(names: string[]) => void>(() => {})
+  const wakeLoop = useRef<() => void>(() => {})
   const [live, setLive] = useState(false)
   const [cat, setCat] = useState<string | null>(null)
   const [pick, setPick] = useState<string | null>(null)
@@ -98,7 +99,7 @@ export default function StackPile() {
         lib.current = (await import("matter-js")).default
         setLive(true)
       },
-      { threshold: 0.35 },
+      { rootMargin: "700px 0px" }, // start up before it scrolls in, so the setup cost isn't felt
     )
     io.observe(el)
     return () => io.disconnect()
@@ -120,14 +121,18 @@ export default function StackPile() {
     let engine: Matter.Engine
     let bodies: Matter.Body[] = []
     let starts: { x: number; y: number; angle: number }[] = []
+    let dims: { w: number; h: number }[] = [] // measured once: reading offsetWidth every frame forced a layout per chip
     let raf = 0
     let width = 0
+    let visible = false
+    let held = false // a finger or the mouse is down on the pile
+    let last = new Float32Array(0) // last transform written per chip, so unchanged chips cost no DOM write
 
     const init = () => {
       const W = box.clientWidth
       const H = box.clientHeight
       width = W
-      engine = M.Engine.create({ gravity: { x: 0, y: 1, scale: 0.001 } })
+      engine = M.Engine.create({ enableSleeping: true, gravity: { x: 0, y: 1, scale: 0.001 } })
       const wall = { isStatic: true }
       M.Composite.add(engine.world, [
         M.Bodies.rectangle(W / 2, H + 25, W * 2, 50, wall),
@@ -135,9 +140,10 @@ export default function StackPile() {
         M.Bodies.rectangle(W + 25, 0, 50, H * 4, wall),
       ])
       starts = []
+      dims = items.map((el) => ({ w: el.offsetWidth, h: el.offsetHeight }))
+      last = new Float32Array(items.length * 3).fill(NaN)
       bodies = items.map((el, i) => {
-        const w = el.offsetWidth
-        const h = el.offsetHeight
+        const { w, h } = dims[i]
         const s = { x: rand(w / 2 + 20, W - w / 2 - 20), y: -h - i * 28, angle: rand(-0.3, 0.3) }
         starts.push(s)
         return M.Bodies.rectangle(s.x, s.y, w, h, { restitution: 0.25, friction: 0.6, frictionAir: 0.015, angle: s.angle })
@@ -150,13 +156,24 @@ export default function StackPile() {
     }
     const render = () =>
       bodies.forEach((b, i) => {
-        const el = items[i]
-        el.style.transform = `translate(${b.position.x - el.offsetWidth / 2}px,${b.position.y - el.offsetHeight / 2}px) rotate(${b.angle}rad)`
+        const x = b.position.x
+        const y = b.position.y
+        const a = b.angle
+        if (last[i * 3] === x && last[i * 3 + 1] === y && last[i * 3 + 2] === a) return
+        last[i * 3] = x
+        last[i * 3 + 1] = y
+        last[i * 3 + 2] = a
+        items[i].style.transform = `translate(${x - dims[i].w / 2}px,${y - dims[i].h / 2}px) rotate(${a}rad)`
       })
+    // The loop runs only while something is moving or held; once every chip is asleep it stops (a settled pile costs nothing).
+    const wake = (b: Matter.Body) => M.Sleeping.set(b, false)
     const loop = () => {
       M.Engine.update(engine, 1000 / 60)
       render()
-      raf = requestAnimationFrame(loop)
+      raf = held || bodies.some((b) => !b.isSleeping) ? requestAnimationFrame(loop) : 0
+    }
+    const kick = () => {
+      if (!raf && visible) raf = requestAnimationFrame(loop)
     }
     const teardown = () => {
       cancelAnimationFrame(raf)
@@ -167,6 +184,7 @@ export default function StackPile() {
 
     reset.current = () =>
       bodies.forEach((b, i) => {
+        wake(b)
         M.Body.setPosition(b, starts[i])
         M.Body.setAngle(b, starts[i].angle)
         M.Body.setVelocity(b, { x: 0, y: 0 })
@@ -177,12 +195,14 @@ export default function StackPile() {
     jump.current = (names) =>
       bodies.forEach((b, i) => {
         if (!names.includes(TOOLS[i])) return
+        wake(b)
         M.Body.setVelocity(b, { x: rand(-3, 3), y: -rand(12, 18) })
         M.Body.setAngularVelocity(b, rand(-0.1, 0.1))
       })
 
     const bump = (e: PointerEvent) => {
       const b = bodies[items.indexOf(e.currentTarget as HTMLElement)]
+      wake(b)
       M.Body.setVelocity(b, { x: rand(-6, 6), y: -14 })
       M.Body.setAngularVelocity(b, rand(-0.2, 0.2))
     }
@@ -190,23 +210,33 @@ export default function StackPile() {
 
     init()
     const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !raf) raf = requestAnimationFrame(loop)
-      else if (!e.isIntersecting) {
+      visible = e.isIntersecting
+      if (visible) kick()
+      else {
         cancelAnimationFrame(raf)
         raf = 0
       }
     })
     io.observe(box)
+    // Anything that can move a chip wakes the loop: the pile's own pointer events, and the buttons above it.
+    const down = () => {
+      held = true
+      kick()
+    }
+    const up = () => (held = false)
+    box.addEventListener("pointerdown", down)
+    addEventListener("pointerup", up)
+    addEventListener("pointercancel", up)
+    wakeLoop.current = kick
 
     let timer = 0
     const resize = () => {
       clearTimeout(timer)
       timer = window.setTimeout(() => {
         if (Math.abs(box.clientWidth - width) <= 50) return
-        const running = raf !== 0
         teardown()
         init()
-        if (running) raf = requestAnimationFrame(loop)
+        kick()
       }, 200)
     }
     window.addEventListener("resize", resize)
@@ -214,6 +244,9 @@ export default function StackPile() {
     return () => {
       io.disconnect()
       clearTimeout(timer)
+      box.removeEventListener("pointerdown", down)
+      removeEventListener("pointerup", up)
+      removeEventListener("pointercancel", up)
       window.removeEventListener("resize", resize)
       items.forEach((el) => el.removeEventListener("pointerdown", bump))
       if (mouse) {
@@ -228,6 +261,7 @@ export default function StackPile() {
       teardown()
       reset.current = () => {}
       jump.current = () => {}
+      wakeLoop.current = () => {}
     }
   }, [live])
 
@@ -235,7 +269,10 @@ export default function StackPile() {
   const down = useRef({ x: 0, y: 0, t: 0 })
   const choose = (c: string | null) => {
     setCat(c)
-    if (c) jump.current(CATS[c])
+    if (c) {
+      jump.current(CATS[c])
+      wakeLoop.current()
+    }
   }
   const used = pick ? USED[pick] : undefined
 
@@ -264,7 +301,10 @@ export default function StackPile() {
             </p>
             <button
               type="button"
-              onClick={() => reset.current()}
+              onClick={() => {
+                reset.current()
+                wakeLoop.current()
+              }}
               className={`${label} ${focus} min-h-11 border border-[#111] px-4 hover:bg-[#111] hover:text-[#F2F0EB]`}
             >
               Drop again
@@ -313,7 +353,8 @@ export default function StackPile() {
         className={
           live
             ? "relative -mx-5 h-[110svh] min-h-[720px] overflow-hidden border-y border-[#111] md:-mx-12 md:h-svh md:min-h-[640px]"
-            : "flex flex-wrap justify-center gap-3 py-24"
+            : // Same box as the live pile when motion is on, so going live doesn't push the page down.
+              "-mx-5 flex flex-wrap content-start justify-center gap-3 border-y border-[#111] px-5 py-24 md:-mx-12 md:px-12 motion-safe:h-[110svh] motion-safe:min-h-[720px] motion-safe:overflow-hidden md:motion-safe:h-svh md:motion-safe:min-h-[640px]"
         }
       >
         {TOOLS.map((t) => (
