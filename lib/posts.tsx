@@ -26,7 +26,7 @@ export const posts: Post[] = [
         <p>
           Most people who want to automate Meta ads start with the scary part: letting software create and launch
           campaigns. I think that is backwards. The useful work, and the safe work, is everything before the money
-          moves. So when a colleague and I built a Meta Ads automation for a D2C e-commerce brand, we split it into
+          moves. So when I built a Meta Ads automation for a D2C e-commerce brand, I split it into
           three tiers and made one rule that the code cannot break: the tool never spends without a human saying yes.
         </p>
         <p>
@@ -41,7 +41,7 @@ export const posts: Post[] = [
           lived in it, so reports landed where people would actually read them.
         </p>
         <p>
-          We built three tiers, and each tier only gets the permissions it needs.
+          I built three tiers, and each tier only gets the permissions it needs.
         </p>
 
         <h3>Tier 1: daily performance reporting</h3>
@@ -51,14 +51,14 @@ export const posts: Post[] = [
           in Ads Manager, they start believing the rest of the system. If they do not match, nothing else matters.
         </p>
         <p>
-          Later we added a daily email brief routine on top of this, so the summary arrives in the inbox instead of
+          Later I added a daily email brief routine on top of this, so the summary arrives in the inbox instead of
           waiting in a sheet.
         </p>
 
         <h3>Tier 2: optimization recommendations</h3>
         <p>
           The second tier reads the same data and writes recommendations: which ads look tired, where budget might move,
-          what to test next. It is still read only. It suggests, a person decides. We later turned this into its own
+          what to test next. It is still read only. It suggests, a person decides. I later turned this into its own
           optimization skill so it could be run on demand, not only as part of the daily report.
         </p>
 
@@ -112,14 +112,14 @@ export const posts: Post[] = [
 
         <h2>Making it portable</h2>
         <p>
-          A tool that only runs on the laptop of the person who wrote it is a demo. To make this one real, we made it
-          multi account and portable. Account IDs and settings live in config, not inside the skills. We wrote an
-          onboarding guide that takes a new person from zero to a working first report, and we installed it on a
-          colleague&apos;s machine to prove the guide worked.
+          A tool that only runs on the laptop of the person who wrote it is a demo. To make this one real, I made it
+          multi account and portable. Account IDs and settings live in config, not inside the skills. I wrote an
+          onboarding guide that takes a new person from zero to a working first report, and I installed it on a
+          second machine to prove the guide worked.
         </p>
         <p>
           That install was the real test. Every step that only worked because of something on my machine showed up as a
-          failure, and we fixed it in the guide or in the code.
+          failure, and I fixed it in the guide or in the code.
         </p>
 
         <h2>What I learned about ad reporting automation</h2>
@@ -259,7 +259,7 @@ export const posts: Post[] = [
         </p>
         <p>
           Cron was still a good first step. It let me prove the classification and shipping logic on real orders with a
-          predictable schedule, and validate it with the operations teammate, before switching to event driven runs.
+          predictable schedule, and check it with the operations team, before switching to event driven runs.
         </p>
 
         <h2>If you are building one</h2>
@@ -291,7 +291,7 @@ export const posts: Post[] = [
     title: "An AI voice agent that calls your leads in seconds: Vapi, Cloudflare D1 and drip emails",
     metaTitle: "Vapi AI Voice Agent for Lead Follow-up | Hem Varia",
     description:
-      "How our team built a Vapi AI sales caller that phones new leads in seconds, logs outcomes to Cloudflare D1 and starts an email drip every 15 minutes.",
+      "How I built a Vapi AI sales caller that phones new leads in seconds, logs outcomes to Cloudflare D1 and starts an email drip every 15 minutes.",
     keywords: ["Vapi voice agent", "AI sales caller", "lead follow-up automation", "Cloudflare D1"],
     date: "2026-10-14",
     caseStudy: "ai-voice-sales-agent",
@@ -300,8 +300,7 @@ export const posts: Post[] = [
         <p>
           Speed matters with new leads. Someone who just signed up is paying attention now, not tomorrow. A US
           small-business web agency wanted every hot lead called right away, and then followed up with the right email
-          based on how the call went. Our team built that with a Vapi voice agent, Cloudflare D1 and a small drip Worker.
-          This was a team build; this post is my view of how the pieces fit.
+          based on how the call went. I built that with a Vapi voice agent, Cloudflare D1 and a small drip Worker.
         </p>
 
         <h2>The flow in one picture</h2>
@@ -335,7 +334,7 @@ export const posts: Post[] = [
         <p>
           Four tools is deliberately few. Each one is a clear next step for the lead. A voice agent with a long list of
           tools spends more of the call deciding what to do, and the outcomes become harder to sort. With four, every call
-          ends in a state we can act on.
+          ends in a state you can act on.
         </p>
 
         <h2>Storing outcomes in Cloudflare D1</h2>

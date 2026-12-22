@@ -1,9 +1,15 @@
 // Cloudflare Workers static assets. Build with `pnpm build` (static export to ./out), then `npx wrangler deploy`.
 {
   "name": "hello",
+  // Personal Cloudflare (Hemvaria007@gmail.com), so a deploy can never land in a work account.
+  "account_id": "147ae671ecb3dd008627b4b22356ec8f",
   "compatibility_date": "2026-10-01",
+  // Only videos and other media go through worker.js; every page is served as a plain file.
+  "main": "./worker.js",
   "assets": {
     "directory": "./out",
+    "binding": "ASSETS",
+    "run_worker_first": ["/media/*"],
     "not_found_handling": "404-page"
   }
 }

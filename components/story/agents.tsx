@@ -8,7 +8,7 @@ import { FINE, focus, label, MOTION } from "./kit"
 gsap.registerPlugin(MotionPathPlugin)
 
 export const INK = "#111111"
-export const BLUE = "#2B3BFF"
+const SIGNAL = "#FA4616" // --color-signal; only the agent that points at the booking button wears it
 const ARROW = "M0 0 L0 19 L5 14.6 L8.6 22.6 L11.6 21.2 L8.1 13.4 L15 13.4 Z"
 const HIDDEN = "inset(0% 100% 100% 0%)"
 const SHOWN = "inset(0% 0% 0% 0%)"
@@ -37,7 +37,7 @@ export function makeAgent(root: HTMLElement, name: string, color: string): Agent
   const el = document.createElement("div")
   el.className = "absolute top-0 left-0"
   el.style.visibility = "hidden"
-  el.innerHTML = `<div class="relative" style="transform-origin:0 0"><svg width="16" height="23" viewBox="-1 -1 17 25" style="display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))"><path d="${ARROW}" fill="${color}" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg><span data-tag class="absolute top-5 left-3 px-2 py-0.5 font-mono text-[10px] tracking-wider whitespace-nowrap text-white uppercase" style="background:${color}">${name}</span></div>`
+  el.innerHTML = `<div class="relative" style="transform-origin:0 0"><svg width="16" height="23" viewBox="-1 -1 17 25" style="display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))"><path d="${ARROW}" fill="${color}" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg><span data-tag class="absolute top-5 left-3 px-2 py-0.5 font-mono text-[10px] tracking-wider whitespace-nowrap uppercase" style="background:${color};color:${color === INK ? "#fff" : INK}">${name}</span></div>`
   root.append(el)
   const push = el.firstElementChild as HTMLElement
   return { el, push, tag: push.querySelector<HTMLElement>("[data-tag]")!, color }
@@ -52,7 +52,7 @@ export function makeBox(root: HTMLElement, color: string): Box {
   // The size label sits bottom left: the cursor finishes the drag at the bottom right.
   el.innerHTML =
     corner("top", "left") + corner("top", "right") + corner("bottom", "left") + corner("bottom", "right") +
-    `<span data-size class="absolute top-full left-0 mt-2 px-1.5 py-0.5 font-mono text-[10px] whitespace-nowrap text-white" style="background:${color}"></span>`
+    `<span data-size class="absolute top-full left-0 mt-2 px-1.5 py-0.5 font-mono text-[10px] whitespace-nowrap" style="background:${color};color:${color === INK ? "#fff" : INK}"></span>`
   root.append(el)
   return { el, size: el.querySelector<HTMLElement>("[data-size]")! }
 }
@@ -234,18 +234,20 @@ export default function AgentBuild() {
       staying.clear()
       offs.splice(0).forEach((off) => off())
       setReady(false)
-      gsap.set(targets, { clipPath: HIDDEN })
+      // Only the name is revealed by its agent; the pitch and buttons are on screen from the first frame.
+      const reveal = targets.filter((el) => el.tagName === "H1")
+      gsap.set(reveal, { clipPath: HIDDEN })
       html.classList.remove("agents")
       await document.fonts.ready
       if (id !== run) return
       const s = sec.getBoundingClientRect()
       const W = sec.clientWidth
-      crew = targets.map((el, i) => makeAgent(root, el.dataset.agent!, i % 2 ? BLUE : INK))
+      crew = targets.map((el) => makeAgent(root, el.dataset.agent!, el.dataset.agent === "Follow-up" ? SIGNAL : INK))
       const rects = targets.map((el) => {
         const r = el.getBoundingClientRect()
         return { x: r.left - s.left, y: r.top - s.top, w: r.width, h: r.height }
       })
-      // Figma-style smart guides: a thin blue line along any edge this box shares with another target.
+      // Figma-style smart guides: a thin line along any edge this box shares with another target.
       const guide = (r: Rect, i: number) => {
         const lines: HTMLElement[] = []
         for (const edge of [r.x, r.x + r.w]) {
@@ -255,7 +257,7 @@ export default function AgentBuild() {
           const bottom = Math.max(r.y + r.h, ...hits.map((h) => h.y + h.h)) + 12
           const l = document.createElement("div")
           l.className = "absolute w-px"
-          l.style.cssText += `left:${edge}px;top:${top}px;height:${bottom - top}px;background:${BLUE}`
+          l.style.cssText += `left:${edge}px;top:${top}px;height:${bottom - top}px;background:${INK}`
           root.append(l)
           lines.push(l)
         }
@@ -271,22 +273,23 @@ export default function AgentBuild() {
           const b = makeBox(root, a.color)
           const rect = rects[i]
           const fromLeft = i % 2 === 0
-          await wait(0.15 + i * 0.4 + Math.random() * 0.12)
+          await wait(0.1 + i * 0.2 + Math.random() * 0.1)
           if (id !== run) return
           gsap.set(a.el, { x: fromLeft ? -60 : W + 60, y: rect.y + rect.h * (0.3 + Math.random() * 0.6), autoAlpha: 1 })
           await flyTo(a, rect.x - 2, rect.y - 2, W)
           await hesitate(a)
           if (id !== run) return
-          gsap.to(el, { clipPath: SHOWN, duration: 0.6, ease: "power2.inOut" })
+          if (reveal.includes(el)) gsap.to(el, { clipPath: SHOWN, duration: 0.4, ease: "power3.out" })
           const unguide = guide(rect, i)
-          await select(a, b, rect, W, 0.6)
+          await select(a, b, rect, W, 0.4)
           await wait(0.12)
           await click(a, root)
           unguide()
           gsap.to(b.el, { autoAlpha: 0, duration: 0.3, onComplete: () => b.el.remove() })
           gsap.set(el, { clearProps: "clipPath" })
           const stay = STAY[el.dataset.agent!]
-          if (stay) return linger(a, stay, id)
+          // It only stays beside a button when there is free space there, so it never covers the words (phones).
+          if (stay && (stay.inside || rect.x + rect.w + 164 < W)) return linger(a, stay, id)
           await flyTo(a, fromLeft ? W + 60 : -60, rect.y - 40, W)
           a.el.remove()
         }),
@@ -320,7 +323,7 @@ export default function AgentBuild() {
         <button
           type="button"
           onClick={() => replay.current()}
-          className={`${label} ${focus} absolute right-12 bottom-[5vh] z-30 hidden min-h-11 items-center px-2 text-[#5E5B55] hover:text-[#2B3BFF] md:flex`}
+          className={`${label} ${focus} absolute right-12 bottom-[5vh] z-30 hidden min-h-11 items-center px-2 text-soft hover:underline md:flex`}
         >
           ↻ Rebuild
         </button>

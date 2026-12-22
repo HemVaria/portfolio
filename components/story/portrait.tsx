@@ -2,11 +2,12 @@
 
 import { useEffect, useRef } from "react"
 import gsap from "gsap"
-import { BAYER, BLUE, click, flyTo, INK, makeAgent, wait, type Agent } from "./agents"
+import { BAYER, click, flyTo, INK, makeAgent, wait, type Agent } from "./agents"
 import { dL, label } from "./kit"
 
 const SRC = "/images/portrait.webp"
 const CELL = 3 // CSS px per dither dot, same as the hero shape
+const PACE = 3 // how much faster the agents move here than in the hero
 
 // The portrait as a 1-bit dither. When it scrolls in, three agents paint it on in loose strokes;
 // a lens follows the pointer and shows the real photo underneath.
@@ -170,7 +171,7 @@ export default function Portrait() {
       painting = true
       gsap.ticker.add(tick)
       kick()
-      const crew = ["Sketch", "Shade", "Detail"].map((n, i) => makeAgent(root, n, i % 2 ? BLUE : INK))
+      const crew = ["Sketch", "Shade", "Detail"].map((n) => makeAgent(root, n, INK))
       await Promise.all(
         crew.map(async (a, i) => {
           const b = { a, down: false, x: 0, y: 0 }
@@ -183,19 +184,19 @@ export default function Portrait() {
             y: top + (band * k) / 4 + (Math.random() - 0.5) * H * 0.03,
           }))
           gsap.set(a.el, { x: fromLeft ? -40 : W + 40, y: pts[0].y, autoAlpha: 1 })
-          await wait(i * 0.35)
-          await flyTo(a, pts[0].x, pts[0].y, W)
-          await click(a, root)
+          await wait(i * 0.1)
+          await flyTo(a, pts[0].x, pts[0].y, W).timeScale(PACE)
+          await click(a, root).timeScale(PACE)
           b.down = true
-          for (const p of pts.slice(1)) await flyTo(a, p.x, p.y, W)
+          for (const p of pts.slice(1)) await flyTo(a, p.x, p.y, W).timeScale(PACE)
           b.down = false
-          await flyTo(a, fromLeft ? W + 60 : -60, pts[4].y - 30, W)
-          a.el.remove()
+          // Leaving the stage doesn't hold up the finished photo.
+          flyTo(a, fromLeft ? W + 60 : -60, pts[4].y - 30, W).timeScale(PACE).then(() => a.el.remove())
         }),
       )
       gsap.to(fill, {
         v: 1,
-        duration: 0.7,
+        duration: 0.3,
         ease: "power2.inOut",
         onComplete: () => {
           painting = false
@@ -230,7 +231,7 @@ export default function Portrait() {
       ([e]) => {
         if (e.isIntersecting && !reduce) paintIn()
       },
-      { threshold: 0.35 },
+      { threshold: 0.25 },
     )
     const ro = new ResizeObserver(build)
     img.onload = () => {
@@ -258,7 +259,7 @@ export default function Portrait() {
     <section className="px-5 py-20 md:grid md:grid-cols-12 md:items-end md:gap-6 md:px-12 md:py-48">
       <div className="md:col-span-5">
         <h2 className={dL}>Hi, I&apos;m Hem.</h2>
-        <p className={`${label} mt-4 text-[#5E5B55]`}>
+        <p className={`${label} mt-4 text-soft`}>
           <span className="[@media(hover:none)]:hidden">Move over the photo.</span>
           <span className="hidden [@media(hover:none)]:inline">Touch the photo.</span>
         </p>

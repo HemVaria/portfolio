@@ -27,7 +27,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#F2F0EB", // browser chrome on phones matches the paper background
+  themeColor: "#f5f5f3", // browser chrome on phones matches the paper background
 }
 
 export default function RootLayout({
@@ -38,11 +38,11 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        {/* Hides the hero's [data-agent] content before first paint so the agent build never flashes. Safety timeout in case JS fails. */}
-        <style>{`.agents [data-agent]{clip-path:inset(0% 100% 100% 0%)}`}</style>
+        {/* Hides only the hero name before first paint so its agent reveal never flashes; the pitch and buttons stay visible for clients. Safety timeout in case JS fails. */}
+        <style>{`.agents h1[data-agent]{clip-path:inset(0% 100% 100% 0%)}`}</style>
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{if(matchMedia("(prefers-reduced-motion: no-preference)").matches){var d=document.documentElement;d.classList.add("agents");setTimeout(function(){d.classList.remove("agents")},5000)}}catch(e){}`,
+            __html: `try{if(matchMedia("(prefers-reduced-motion: no-preference)").matches){var d=document.documentElement;d.classList.add("agents");setTimeout(function(){d.classList.remove("agents")},1500)}}catch(e){}`,
           }}
         />
       </head>

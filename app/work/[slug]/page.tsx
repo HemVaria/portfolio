@@ -5,7 +5,7 @@ import PageShell from "@/components/story/shell"
 import JsonLd from "@/components/json-ld"
 import FlowDiagram from "@/components/flow-diagram"
 import { CalBookingButton } from "@/components/cal-booking"
-import { bodyL, focus, label } from "@/components/story/tokens"
+import { bodyL, book, focus, label } from "@/components/story/tokens"
 import { caseStudies, getCaseStudy } from "@/lib/work"
 import { posts, getPost } from "@/lib/posts"
 import { SITE_URL, CAL_LINK, breadcrumbs } from "@/lib/site"
@@ -34,7 +34,7 @@ function Bullets({ items, dot }: { items: string[]; dot: string }) {
   return (
     <ul className="space-y-3">
       {items.map((b) => (
-        <li key={b} className="flex gap-3 leading-relaxed text-[#111]/80">
+        <li key={b} className="flex gap-3 leading-relaxed text-ink/80">
           <span aria-hidden className={`${bullet} ${dot}`} />
           <span>{b}</span>
         </li>
@@ -60,23 +60,22 @@ export default async function CaseStudyPage({ params }: Props) {
     <PageShell>
       <main className="px-5 pt-28 pb-24 md:px-12 md:pt-36">
         <article className="mx-auto max-w-3xl">
-          <nav aria-label="Breadcrumb" className={`${label} mb-10 text-[#5E5B55]`}>
-            <Link href="/" className="hover:text-[#2B3BFF]">Home</Link> <span aria-hidden>/</span>{" "}
-            <Link href="/work" className="hover:text-[#2B3BFF]">Case studies</Link> <span aria-hidden>/</span>{" "}
-            <span className="text-[#111]">{c.title}</span>
+          <nav aria-label="Breadcrumb" className={`${label} mb-10 text-soft`}>
+            <Link href="/" className="hover:underline">Home</Link> <span aria-hidden>/</span>{" "}
+            <Link href="/work" className="hover:underline">Case studies</Link> <span aria-hidden>/</span>{" "}
+            <span className="text-ink">{c.title}</span>
           </nav>
 
           <h1 className="text-[clamp(2.1rem,5.5vw,4rem)] leading-[0.98] font-bold tracking-[-0.045em]">{c.h1}</h1>
-          <p className={`${bodyL} mt-6 text-[#5E5B55]`}>{c.summary}</p>
+          <p className={`${bodyL} mt-6 text-soft`}>{c.summary}</p>
 
           <div className="mt-8 flex flex-wrap items-center gap-2">
-            <span className={`${label} flex items-center gap-2 rounded-full bg-[#111] px-3 py-1.5 text-[#F2F0EB]`}>
-              <span aria-hidden className={`size-1.5 rounded-full ${c.status === "live" ? "bg-[#2B3BFF]" : "bg-[#F2F0EB]/60"}`} />
+            <span className={`${label} flex items-center gap-2 rounded-full bg-ink px-3 py-1.5 text-paper`}>
+              <span aria-hidden className={`size-1.5 rounded-full ${c.status === "live" ? "bg-paper" : "ring-1 ring-paper/60"}`} />
               {c.status}
             </span>
-            <span className={`${label} rounded-full px-3 py-1.5 ring-1 ring-[#111]/20`}>{c.role}</span>
             {c.stack.map((s) => (
-              <span key={s} className={`${label} rounded-full bg-[#111]/5 px-3 py-1.5 text-[#5E5B55]`}>
+              <span key={s} className={`${label} rounded-full bg-ink/5 px-3 py-1.5 text-soft`}>
                 {s}
               </span>
             ))}
@@ -84,13 +83,12 @@ export default async function CaseStudyPage({ params }: Props) {
 
           <section>
             <h2 className={h2}>The problem</h2>
-            <p className="leading-relaxed text-[#111]/80">{c.problem}</p>
+            <p className="leading-relaxed text-ink/80">{c.problem}</p>
           </section>
 
           <section>
             <h2 className={h2}>What I built</h2>
-            {c.role === "Team build" && <p className="mb-4 text-sm text-[#5E5B55]">A team build. The list covers what the team shipped.</p>}
-            <Bullets items={c.built} dot="bg-[#111]" />
+            <Bullets items={c.built} dot="bg-ink" />
           </section>
 
           <section>
@@ -102,9 +100,9 @@ export default async function CaseStudyPage({ params }: Props) {
             <h2 className={h2}>Key decisions</h2>
             <div className="space-y-4">
               {c.decisions.map((d) => (
-                <div key={d.title} className="rounded-2xl bg-[#FBFAF7] p-5 ring-1 ring-[#111]/10 sm:p-6">
+                <div key={d.title} className="rounded-2xl bg-surface p-5 ring-1 ring-ink/10 sm:p-6">
                   <h3 className="text-lg font-semibold">{d.title}</h3>
-                  <p className="mt-2 leading-relaxed text-[#111]/75">{d.body}</p>
+                  <p className="mt-2 leading-relaxed text-ink/75">{d.body}</p>
                 </div>
               ))}
             </div>
@@ -112,20 +110,20 @@ export default async function CaseStudyPage({ params }: Props) {
 
           <section>
             <h2 className={h2}>Result</h2>
-            <Bullets items={c.result} dot="bg-[#2B3BFF]" />
+            <Bullets items={c.result} dot="bg-ink" />
           </section>
 
           <section>
             <h2 className={h2}>What I would do next</h2>
-            <Bullets items={c.next} dot="bg-[#111]/40" />
+            <Bullets items={c.next} dot="bg-ink/40" />
           </section>
 
-          <section className="mt-20 rounded-3xl bg-[#111] p-8 text-center text-[#F2F0EB] sm:p-12">
+          <section className="mt-20 rounded-3xl bg-ink p-8 text-center text-paper sm:p-12">
             <h2 className="text-2xl font-bold tracking-[-0.03em] sm:text-4xl">Need something like this?</h2>
-            <p className="mt-3 text-[#F2F0EB]/70">Tell me what you want to automate and I will tell you how I would build it.</p>
+            <p className="mt-3 text-paper/70">Tell me what you want to automate and I will tell you how I would build it.</p>
             <CalBookingButton
               calLink={CAL_LINK}
-              className={`${label} ${focus} mt-7 inline-flex h-11 cursor-pointer items-center rounded-full bg-[#2B3BFF] px-6 text-white transition-colors hover:bg-white hover:text-[#111]`}
+              className={`${book} mt-7 rounded-full`}
             >
               Book a call
             </CalBookingButton>
@@ -133,13 +131,13 @@ export default async function CaseStudyPage({ params }: Props) {
 
           <section>
             <h2 className={h2}>Related</h2>
-            <ul className="border-t border-[#111]">
+            <ul className="border-t border-ink">
               {related.map((r) => (
-                <li key={r.href} className="border-b border-[#111]">
+                <li key={r.href} className="border-b border-ink">
                   <Link href={r.href} className={`${focus} group flex items-center justify-between gap-6 py-5`}>
                     <span>
-                      <span className={`${label} block text-[#5E5B55]`}>{r.kind}</span>
-                      <span className="mt-1 block font-semibold transition-colors group-hover:text-[#2B3BFF]">{r.label}</span>
+                      <span className={`${label} block text-soft`}>{r.kind}</span>
+                      <span className="mt-1 block font-semibold transition-colors group-hover:underline">{r.label}</span>
                     </span>
                     <span aria-hidden className="transition-transform group-hover:translate-x-1">→</span>
                   </Link>

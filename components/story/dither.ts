@@ -1,12 +1,11 @@
 import * as THREE from "three"
 
 // Renders a scene at low resolution, then maps luminance to ink or paper with an
-// 8x8 ordered (Bayer) dither. Strongly blue pixels dither to the accent instead of ink.
+// 8x8 ordered (Bayer) dither.
 const frag = /* glsl */ `
   uniform sampler2D tScene;
   uniform vec2 uGrid;
   uniform vec3 uInk;
-  uniform vec3 uAccent;
   varying vec2 vUv;
 
   float bayer2(vec2 a) { a = floor(a); return fract(a.x / 2. + a.y * a.y * .75); }
@@ -17,17 +16,14 @@ const frag = /* glsl */ `
     vec2 cell = floor(vUv * uGrid);
     vec4 c = texture2D(tScene, (cell + .5) / uGrid);
     float l = dot(c.rgb, vec3(.299, .587, .114));
-    bool accent = c.b > c.r + .25;
     float t = bayer8(cell);
-    vec3 dark = accent ? uAccent : uInk;
-    // Accent marks dither denser than their luminance so legends stay readable.
     // Paper cells are transparent so the page (grid, texture) shows through.
-    gl_FragColor = l * (accent ? .55 : 1.) > t ? vec4(0.) : vec4(dark, 1.);
+    gl_FragColor = l > t ? vec4(0.) : vec4(uInk, 1.);
   }
 `
 const vert = /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`
 
-export const PALETTE = { ink: "#111111", accent: "#2B3BFF" }
+export const PALETTE = { ink: "#111111" }
 
 export function createDitherRenderer(canvas: HTMLCanvasElement, cellCss = 3) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true })
@@ -40,7 +36,6 @@ export function createDitherRenderer(canvas: HTMLCanvasElement, cellCss = 3) {
       tScene: { value: target.texture },
       uGrid: { value: new THREE.Vector2(1, 1) },
       uInk: { value: new THREE.Color(PALETTE.ink) },
-      uAccent: { value: new THREE.Color(PALETTE.accent) },
     },
   })
   const post = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material)

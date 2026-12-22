@@ -2,10 +2,10 @@
 
 import { useEffect, useRef } from "react"
 
-// Smooth cursor follower (after cursify's "smooth cursor follower"): a dot that tracks
-// the pointer closely and a ring that trails it, growing over anything clickable.
+// Smooth cursor follower (after cursify's "smooth cursor follower"): a dot locked to
+// the pointer and a ring that trails it, growing over anything clickable.
 // Mouse/trackpad only; white with a difference blend so it reads on light and dark.
-const DOT_EASE = 0.2
+// Per-frame ease at 60 Hz; scaled by real frame time so 120 Hz screens feel the same.
 const RING_EASE = 0.1
 const INTERACTIVE = "a, button, [role='button'], input, textarea, select, label, summary"
 
@@ -24,11 +24,14 @@ export default function CustomCursor() {
     let scale = 1
     let target = 1
     let raf = 0
+    let last = 0
 
-    const lerp = (a: number, b: number, k: number) => a + (b - a) * (reduce ? 1 : k)
-    const frame = () => {
-      dp.x = lerp(dp.x, mouse.x, DOT_EASE)
-      dp.y = lerp(dp.y, mouse.y, DOT_EASE)
+    const frame = (t: number) => {
+      const steps = last ? Math.min(t - last, 50) / 16.67 : 1
+      last = t
+      const lerp = (a: number, b: number, k: number) => a + (b - a) * (reduce ? 1 : 1 - Math.pow(1 - k, steps))
+      dp.x = mouse.x
+      dp.y = mouse.y
       rp.x = lerp(rp.x, mouse.x, RING_EASE)
       rp.y = lerp(rp.y, mouse.y, RING_EASE)
       scale = lerp(scale, target, 0.18)
@@ -37,6 +40,7 @@ export default function CustomCursor() {
       // Keep going only while something is still catching up.
       const moving = Math.abs(rp.x - mouse.x) + Math.abs(rp.y - mouse.y) + Math.abs(scale - target) > 0.1
       raf = moving ? requestAnimationFrame(frame) : 0
+      if (!raf) last = 0
     }
     const kick = () => {
       if (!raf) raf = requestAnimationFrame(frame)

@@ -1,25 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* Mori font (requested) */
-@font-face {
-  font-display: block;
-  font-family: "Mori";
-  font-style: normal;
-  font-weight: 600;
-  src: url("https://assets.codepen.io/16327/PPMori-Regular.woff") format("woff");
-}
-
-/* Stifly display font (provide files in /public/fonts) */
-@font-face {
-  font-family: "Stifly";
-  src: url("/fonts/stifly.woff2") format("woff2"),
-       url("/fonts/stifly.woff") format("woff");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
 @custom-variant dark (&:is(.dark *));
 
 :root {
@@ -100,6 +81,14 @@
   --font-sans: "Geist", "Geist Fallback";
   --font-mono: "Geist Mono", "Geist Mono Fallback";
   --font-serif: "Newsreader", "Newsreader Fallback"; /* new serif for headings */
+  /* The site's colours. Signal is for booking a call and nothing else on the page (only the project drawings echo it), so it always stands out.
+     Checked: signal on paper 3.2:1, on ink 5.4:1, ink text on signal 5.4:1; soft on paper 6.2:1. */
+  --color-paper: #f5f5f3;
+  --color-surface: #ffffff;
+  --color-ink: #111111;
+  --color-soft: #5c5c58;
+  --color-press: #e4e4e0;
+  --color-signal: #fa4616;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -168,7 +157,7 @@
   
   body {
     @apply text-foreground;
-    background: #f5f5f0;
+    background: var(--color-paper);
     color: var(--color-foreground);
     scroll-behavior: smooth;
     position: relative;
@@ -176,8 +165,7 @@
     padding-left: env(safe-area-inset-left);
     padding-right: env(safe-area-inset-right);
     overflow-x: hidden;
-    /* Use Mori for most text */
-    font-family: "Mori", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
   }
 
   /* glass helpers */
@@ -192,14 +180,6 @@
   .font-display {
     font-family: var(--font-display), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
     letter-spacing: 0.02em;
-  }
-
-  /* Hero font utility (Poppins-like smooth rounded) */
-  .font-hero { font-family: var(--font-hero), "Mori", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans"; }
-
-  /* Stifly utility for hero headings (falls back gracefully) */
-  .font-stifly {
-    font-family: "Stifly", var(--font-display), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans";
   }
 
   /* iOS system font utility (San Francisco on Apple devices) */

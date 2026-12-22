@@ -5,11 +5,9 @@ import Hero from "./hero"
 import Marquee from "./marquee"
 import Services from "./services"
 import WorkIndex from "./work-index"
-import AutomateGrid from "./automate-grid"
+import AiMedia from "./ai-media"
 import BeforeAfter from "./before-after"
-import ShipAgents from "./ship-agents"
-import ShipSlide from "./ship-slide"
-import StackPile from "./stack-pile"
+import Tools from "./tools"
 import Portrait from "./portrait"
 
 // The home page.
@@ -19,14 +17,12 @@ export default function Story() {
       <main>
         <Hero />
         <Marquee />
-        <Services />
-        <AutomateGrid />
+        <AiMedia wall />
         <WorkIndex />
+        <Services />
+        <Tools />
         <BeforeAfter />
-        <ShipAgents />
-        <StackPile />
         <Portrait />
-        <ShipSlide />
       </main>
     </PageShell>
   )

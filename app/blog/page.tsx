@@ -9,13 +9,13 @@ const fmt = (d: string) => new Date(d).toLocaleDateString("en-GB", { day: "numer
 export default function BlogPage() {
   return (
     <main className="px-5 pt-28 pb-24 md:px-12 md:pt-36">
-      <nav aria-label="Breadcrumb" className={`${label} mb-10 text-[#5E5B55]`}>
-        <Link href="/" className="hover:text-[#2B3BFF]">Home</Link> <span aria-hidden>/</span> <span className="text-[#111]">Blog</span>
+      <nav aria-label="Breadcrumb" className={`${label} mb-10 text-soft`}>
+        <Link href="/" className="hover:underline">Home</Link> <span aria-hidden>/</span> <span className="text-ink">Blog</span>
       </nav>
       <h1 className={dL}>Build notes.</h1>
-      <p className={`${bodyL} mt-5 max-w-[44ch] text-[#5E5B55]`}>
+      <p className={`${bodyL} mt-5 max-w-[44ch] text-soft`}>
         How I build AI automation, written up after the work ships. Each post links to its{" "}
-        <Link href="/work" className="text-[#111] underline underline-offset-4 hover:text-[#2B3BFF]">
+        <Link href="/work" className="text-ink underline underline-offset-4 hover:no-underline">
           case study
         </Link>
         .
@@ -25,15 +25,15 @@ export default function BlogPage() {
           <li key={p.slug}>
             <Link
               href={`/blog/${p.slug}`}
-              className={`${focus} group flex h-full min-h-[300px] flex-col rounded-2xl bg-[#FBFAF7] p-6 ring-1 ring-[#111]/10 transition-shadow hover:ring-[#2B3BFF]`}
+              className={`${focus} group flex h-full min-h-[300px] flex-col rounded-2xl bg-surface p-6 ring-1 ring-ink/10 transition-shadow hover:ring-ink`}
             >
-              <time dateTime={p.date} className={`${label} text-[#5E5B55]`}>
+              <time dateTime={p.date} className={`${label} text-soft`}>
                 {fmt(p.date)}
               </time>
-              <h2 className="mt-4 text-[22px] leading-snug font-semibold tracking-[-0.02em] transition-colors group-hover:text-[#2B3BFF]">
+              <h2 className="mt-4 text-[22px] leading-snug font-semibold tracking-[-0.02em] transition-colors group-hover:underline">
                 {p.title}
               </h2>
-              <p className="mt-3 text-[15px] leading-normal text-[#5E5B55]">{p.description}</p>
+              <p className="mt-3 text-[15px] leading-normal text-soft">{p.description}</p>
               <span className={`${label} mt-auto pt-6`}>Read →</span>
             </Link>
           </li>

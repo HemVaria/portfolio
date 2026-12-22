@@ -25,17 +25,17 @@ export default function FlowDiagram({ id, title, steps }: { id: string; title: s
               width={W - 2}
               height={BOX_H - 2}
               rx="14"
-              fill={approval ? "rgba(43,59,255,0.07)" : "#FBFAF7"}
-              stroke={approval ? "#2B3BFF" : "#111111"}
+              fill={approval ? "#111111" : "#FFFFFF"}
+              stroke="#111111"
               strokeOpacity={approval ? 1 : 0.25}
             />
-            <text x="20" y={y + 24} fill={approval ? "#2B3BFF" : "#5E5B55"} fontSize="10" fontFamily="monospace" letterSpacing="1.5">
+            <text x="20" y={y + 24} fill={approval ? "#F5F5F3" : "#5C5C58"} fontSize="10" fontFamily="monospace" letterSpacing="1.5">
               {kindLabel[s.kind]}
             </text>
-            <text x="20" y={y + 46} fill="#111111" fontSize="15" fontWeight="600">
+            <text x="20" y={y + 46} fill={approval ? "#F5F5F3" : "#111111"} fontSize="15" fontWeight="600">
               {s.label}
             </text>
-            <text x="20" y={y + 66} fill="#5E5B55" fontSize="12">
+            <text x="20" y={y + 66} fill={approval ? "#F5F5F3" : "#5C5C58"} fontSize="12">
               {s.detail}
             </text>
           </g>

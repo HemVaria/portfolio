@@ -1,4 +1,4 @@
-export type Status = "live" | "built and tested" | "in development" | "team build"
+export type Status = "live" | "built and tested" | "in development"
 
 export type FlowStep = { kind: "trigger" | "step" | "approval" | "output"; label: string; detail: string }
 
@@ -11,7 +11,6 @@ export type CaseStudy = {
   summary: string
   card: string
   status: Status
-  role: "Solo" | "Team build"
   stack: string[]
   problem: string
   built: string[]
@@ -35,7 +34,6 @@ export const caseStudies: CaseStudy[] = [
       "Claude Code skills on the Meta Marketing API that report on ads daily, suggest optimizations and build campaigns that stay paused until a person approves them.",
     card: "Daily Meta Ads reports, optimization ideas and a campaign builder that never spends without approval.",
     status: "built and tested",
-    role: "Team build",
     stack: ["Claude Code", "Meta Marketing API", "Google Sheets", "ffmpeg", "faster-whisper"],
     problem:
       "A D2C e-commerce brand ran its Meta ads by hand: pulling numbers from Ads Manager, deciding what to change and building each campaign in the UI. That work repeats every day and is easy to get wrong. The brand wanted help with all three jobs without giving software the power to spend money on its own.",
@@ -44,7 +42,7 @@ export const caseStudies: CaseStudy[] = [
       "Tier 2: optimization recommendations based on that data, written for a person to review.",
       "Tier 3: a campaign builder that always creates campaigns paused with zero spend, so a human approves before any money moves.",
       "Video ad support in the builder, using ffmpeg for processing and faster-whisper for transcripts.",
-      "Multi-account setup with an onboarding guide, installed and running on a colleague's machine.",
+      "Multi-account setup with an onboarding guide, installed and running on a second machine.",
       "Later additions: a dedicated optimization skill and a daily email brief routine.",
     ],
     flow: [
@@ -66,7 +64,7 @@ export const caseStudies: CaseStudy[] = [
       },
       {
         title: "Portable from day one",
-        body: "Account details live in config, not in the skills, and the setup has an onboarding guide. That is what made it possible to install it on a colleague's machine and hand it over.",
+        body: "Account details live in config, not in the skills, and the setup has an onboarding guide. That is what made it possible to install it on another machine and hand it over.",
       },
     ],
     result: [
@@ -92,7 +90,6 @@ export const caseStudies: CaseStudy[] = [
       "A Cloudflare Worker that sorts incoming orders, creates shipments, asks a person to approve the unusual ones and keeps every channel updated.",
     card: "A Cloudflare Worker that ships standard orders on its own and asks a human about the rest.",
     status: "live",
-    role: "Solo",
     stack: ["Cloudflare Workers", "Cloudflare KV", "Shopify", "Shiprocket", "Resend"],
     problem:
       "A D2C e-commerce brand sold on Shopify and Amazon and shipped through Shiprocket. Every order needed the same steps across several dashboards: create the shipment, generate the invoice and label, update tracking and email the customer. Some orders need a person to look at them first, so full automation without a check was not an option.",
@@ -102,7 +99,7 @@ export const caseStudies: CaseStudy[] = [
       "A signed (HMAC) one click approval link, sent to the operations team for orders that need a human.",
       "Tracking written back to Amazon through Codisto, plus invoice and label generation.",
       "Customer emails sent through Resend, with state kept in Cloudflare KV.",
-      "A move from a daily cron job to a webhook approach, validated with the operations teammate.",
+      "A move from a daily cron job to a webhook approach, tested with the operations team first.",
     ],
     flow: [
       { kind: "trigger", label: "New order", detail: "Shopify or Amazon (via Codisto)" },
@@ -147,7 +144,6 @@ export const caseStudies: CaseStudy[] = [
       "A Vapi voice agent that calls hot leads within seconds of signup, logs what happened and starts the matching email sequence.",
     card: "A Vapi voice agent that calls new leads in seconds and starts the right follow-up emails.",
     status: "live",
-    role: "Team build",
     stack: ["Vapi", "Cloudflare Workers", "Cloudflare D1", "Loops", "PayPal"],
     problem:
       "A US small-business web agency got signups from people who were ready to talk, but follow up depended on someone being free to call. Leads cool off fast. The agency wanted every hot lead called right away and followed up with the right message based on how the call went.",
@@ -202,7 +198,6 @@ export const caseStudies: CaseStudy[] = [
       "Blog automation on Cloudflare Cron Workers, an SEO research stack built on open source tools, an 800+ post migration and faster websites.",
     card: "Automated blog publishing, SEO research tooling and an 800+ post migration off Wix.",
     status: "built and tested",
-    role: "Solo",
     stack: ["Cloudflare Workers", "Claude", "GitHub Actions", "DataForSEO", "Search Console"],
     problem:
       "A marketing team needed a steady flow of posts, keyword and backlink research, and fast websites, with a small team to do it. Content work is slow by hand, and paid SEO suites are expensive for a team that only needs part of what they offer.",
@@ -258,7 +253,6 @@ export const caseStudies: CaseStudy[] = [
       "An HR platform that runs preboarding, onboarding and offboarding tasks, assigns buddies through Microsoft Teams and helps HR write faster with AI.",
     card: "Preboarding, onboarding and offboarding automation with buddy assignment through Microsoft Teams.",
     status: "in development",
-    role: "Team build",
     stack: ["Microsoft Graph", "PostgreSQL", "Cloudflare", "Azure", "AI assist"],
     problem:
       "Onboarding and offboarding involve the same checklist every time: forms, welcome material, task lists and introductions. When it lives in emails and spreadsheets, steps get missed and new hires wait. HR wanted one place that runs the checklist.",
@@ -288,7 +282,7 @@ export const caseStudies: CaseStudy[] = [
       },
     ],
     result: [
-      "The platform is in development with teammates. Preboarding, task automation, buddy assignment and the employee UI are being built on a Postgres and Cloudflare stack with security guardrails.",
+      "The platform is in development. Preboarding, task automation, buddy assignment and the employee UI are being built on a Postgres and Cloudflare stack with security guardrails.",
     ],
     next: ["Finish the build and run a first onboarding end to end with HR.", "Add reminders for tasks that stall."],
     relatedWork: ["content-seo-automation", "revtrack-gst-invoicing"],
@@ -299,22 +293,19 @@ export const caseStudies: CaseStudy[] = [
     h1: "RevTrack: GST invoicing and revenue management for Indian SMBs",
     metaTitle: "RevTrack GST Invoicing SaaS Case Study | Hem Varia",
     description:
-      "Case study: RevTrack, a team-built Next.js SaaS for GST-compliant invoicing, expenses, inventory and revenue with GSTR-ready exports.",
+      "Case study: RevTrack, a Next.js SaaS for GST-compliant invoicing, expenses, inventory and revenue with GSTR-ready exports.",
     summary:
-      "A team-built SaaS for Indian SMBs that handles GST-compliant invoicing, expenses, inventory and revenue.",
+      "A SaaS for Indian SMBs that handles GST-compliant invoicing, expenses, inventory and revenue.",
     card: "GST-compliant invoicing, expenses and inventory for Indian SMBs.",
     status: "live",
-    role: "Team build",
     stack: ["Next.js", "GST", "RBAC"],
     problem:
       "Small businesses in India need GST-compliant invoices and returns-ready data, but many still track sales, expenses and stock in separate sheets. That makes filing slow and mistakes common.",
     built: [
-      "My part: I helped with the UI and the deployment.",
       "GST-compliant invoicing.",
       "Expense tracking, inventory and revenue management in one app.",
       "GSTR-ready exports for filing.",
       "Role-based access control for teams.",
-      "Built with Next.js as a team.",
     ],
     flow: [
       { kind: "trigger", label: "Sale or expense", detail: "Entered by a team member" },

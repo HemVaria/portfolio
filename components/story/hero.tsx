@@ -3,7 +3,9 @@
 import { useEffect, useRef } from "react"
 import dynamic from "next/dynamic"
 import AgentBuild from "./agents"
-import { bodyL, dXL, FINE, focus, label, Scramble, useMedia, usePrefersMotion } from "./kit"
+import { CalBookingButton } from "@/components/cal-booking"
+import { CAL_LINK } from "@/lib/site"
+import { book, dXL, FINE, focus, label, outline, Scramble, useMedia, usePrefersMotion } from "./kit"
 
 const CELL = 24
 
@@ -34,16 +36,12 @@ export default function Hero() {
     }
     size()
 
-    const cells = new Map<string, { x: number; y: number; life: number; accent: boolean }>()
-    let lit = 0
+    const cells = new Map<string, { x: number; y: number; life: number }>()
     let prev: [number, number] | null = null
     let raf = 0
     let last = 0
 
-    const light = (x: number, y: number) => {
-      lit++
-      cells.set(`${x},${y}`, { x, y, life: 1, accent: lit % 9 === 0 })
-    }
+    const light = (x: number, y: number) => cells.set(`${x},${y}`, { x, y, life: 1 })
     // Bresenham, so fast moves leave a continuous trail.
     const line = (x0: number, y0: number, x1: number, y1: number) => {
       const dx = Math.abs(x1 - x0)
@@ -69,6 +67,7 @@ export default function Hero() {
       const dt = now - last
       last = now
       g.clearRect(0, 0, W, H)
+      g.fillStyle = "#111111"
       for (const [k, c] of cells) {
         c.life -= dt / 450
         if (c.life <= 0) {
@@ -76,7 +75,6 @@ export default function Hero() {
           continue
         }
         g.globalAlpha = c.life * 0.85
-        g.fillStyle = c.accent ? "#2B3BFF" : "#111111"
         g.fillRect(c.x * CELL + 1, c.y * CELL + 1, CELL - 2, CELL - 2)
       }
       raf = cells.size ? requestAnimationFrame(draw) : 0
@@ -118,7 +116,7 @@ export default function Hero() {
   return (
     <section
       ref={ref}
-      className="relative flex min-h-svh flex-col justify-between overflow-hidden bg-[linear-gradient(#D9D5CC66_1px,transparent_1px),linear-gradient(90deg,#D9D5CC66_1px,transparent_1px)] bg-[size:24px_24px] px-5 pt-20 pb-8 md:block md:h-svh md:min-h-[600px] md:p-0"
+      className="relative flex min-h-svh flex-col justify-between overflow-hidden bg-[linear-gradient(#DCDCD866_1px,transparent_1px),linear-gradient(90deg,#DCDCD866_1px,transparent_1px)] bg-[size:24px_24px] px-5 pt-20 pb-8 md:block md:h-svh md:min-h-[600px] md:p-0"
     >
       <AgentBuild />
       {trail && <canvas ref={canvasRef} aria-hidden className="pointer-events-none absolute inset-0 size-full" />}
@@ -129,28 +127,35 @@ export default function Hero() {
         trigger="load"
         className={`${dXL} relative z-10 max-md:text-[27vw] md:pointer-events-none md:absolute md:bottom-[5vh] md:left-12 md:whitespace-nowrap`}
       />
-      <div className="z-[5] h-[46svh] md:absolute md:top-20 md:right-0 md:h-[58%] md:w-[44%]">
+      <div className="z-[5] h-[34svh] max-md:order-2 md:absolute md:top-20 md:right-0 md:h-[58%] md:w-[44%]">
         <Morph className="h-full" />
       </div>
-      <div className="relative z-10 flex flex-col gap-5 md:absolute md:top-[18vh] md:left-12 md:w-[34ch]">
-        <p data-agent="Reports" className={`${bodyL} w-fit`}>
+      <div className="relative z-10 flex flex-col gap-5 max-md:order-1 max-md:mt-6 md:absolute md:top-[16vh] md:left-12 md:w-[30ch]">
+        <p className={`${label} text-soft`}>AI automation engineer · Vadodara, IN</p>
+        <p
+          data-agent="Reports"
+          className="w-fit text-[clamp(1.375rem,2.3vw,2.125rem)] leading-[1.12] font-medium tracking-[-0.025em]"
+        >
           I build AI tools and automation that take slow, repeated work off people&apos;s hands.
         </p>
+        {/* Proof, from the live case studies in lib/work.ts. Keep it to true, current facts. */}
+        <p className="max-w-[44ch] text-[15px] leading-normal text-soft">
+          <span className="text-ink">Live now:</span> orders that ship themselves, leads called within seconds of
+          signup, and GST invoicing for small businesses.
+        </p>
         <div data-agent="Follow-up" className="flex flex-col gap-2 md:flex-row">
-          <a
-            href="#work"
-            className={`${label} ${focus} flex min-h-11 items-center justify-center bg-[#111] px-5 py-3 text-[#F2F0EB] hover:bg-[#2B3BFF]`}
-          >
+          <span data-point="Follow-up" className="flex flex-col">
+            <CalBookingButton calLink={CAL_LINK} className={book}>
+              Book a call
+            </CalBookingButton>
+          </span>
+          <a href="#work" className={outline}>
             See projects ↓
           </a>
-          <a
-            href="#talk"
-            data-point="Follow-up"
-            className={`${label} ${focus} flex min-h-11 items-center justify-center border border-[#111] px-5 py-3 hover:bg-[#111] hover:text-[#F2F0EB]`}
-          >
-            Let&apos;s talk
-          </a>
         </div>
+        <a href="/services/white-label-agencies" className={`${focus} inline-flex min-h-11 items-center gap-2 text-[15px] text-soft underline decoration-ink/30 underline-offset-4 hover:decoration-ink`}>
+          Agencies: I build AI and web projects under your name <span aria-hidden>→</span>
+        </a>
       </div>
     </section>
   )

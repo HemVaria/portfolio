@@ -13,13 +13,13 @@ export function ogImage(kicker: string, title: string) {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: 72,
-          background: "#F2F0EB",
+          background: "#F5F5F3",
           color: "#111111",
         }}
       >
-        <div style={{ fontSize: 28, letterSpacing: 4, color: "#2B3BFF", fontFamily: "monospace" }}>{kicker}</div>
+        <div style={{ fontSize: 28, letterSpacing: 4, color: "#111111", fontFamily: "monospace" }}>{kicker}</div>
         <div style={{ fontSize: 64, fontWeight: 700, lineHeight: 1.1, maxWidth: 1000 }}>{title}</div>
-        <div style={{ fontSize: 28, color: "#5E5B55" }}>Hem Varia / AI Automation and Full-Stack Engineer</div>
+        <div style={{ fontSize: 28, color: "#5C5C58" }}>Hem Varia / AI Automation and Full-Stack Engineer</div>
       </div>
     ),
     ogSize,

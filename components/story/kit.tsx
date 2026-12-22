@@ -3,8 +3,8 @@
 import { useEffect, useRef, useSyncExternalStore, type ElementType, type RefObject } from "react"
 import gsap from "gsap"
 
-import { dXL, dL, dM, bodyL, body, mono, label, focus } from "./tokens"
-export { dXL, dL, dM, bodyL, body, mono, label, focus }
+import { dXL, dL, dM, bodyL, body, mono, label, focus, book, solid, outline } from "./tokens"
+export { dXL, dL, dM, bodyL, body, mono, label, focus, book, solid, outline }
 
 export const MOTION = "(prefers-reduced-motion: no-preference)"
 export const FINE = "(hover: hover) and (pointer: fine)"

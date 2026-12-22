@@ -1,8 +1,11 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { Ascii } from "ascii.rest/react"
+import dynamic from "next/dynamic"
 import * as edgeOrbit from "./pieces/edge-orbit"
+
+// The renderer pulls in three.js (~500 KB), so its code downloads only when the footer comes near, not on page load.
+const Ascii = dynamic(() => import("ascii.rest/react").then((m) => m.Ascii), { ssr: false })
 
 // "edge orbit" from ascii.rest (MIT, @bas3line): the night earth with requests arcing
 // across Cloudflare's edge, in its own colours. Mounted only when the footer comes near.

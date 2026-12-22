@@ -5,12 +5,12 @@ import Link from "next/link"
 import gsap from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 import { CalBookingButton } from "@/components/cal-booking"
-import { dL, dM, focus, label, MOTION, Scramble } from "./kit"
+import { book, dL, dM, focus, label, MOTION, Scramble } from "./kit"
 
 type Demo = "build" | "agent" | "schedule" | "speed"
 
-// The four services, one line each. Open a row for what you get and the matching case studies.
-const SERVICES: { t: string; d: string; s: string[]; get: string[]; work: [string, string][]; demo: Demo }[] = [
+// The five services, one line each. Open a row for what you get and the matching case studies.
+const SERVICES: { t: string; d: string; s: string[]; get: string[]; work: [string, string][]; demo: Demo; page: string }[] = [
   {
     t: "Product engineering",
     d: "Whole products, from the database to the last pixel.",
@@ -18,6 +18,7 @@ const SERVICES: { t: string; d: string; s: string[]; get: string[]; work: [strin
     get: ["Database, API and interface built as one", "Roles and permissions from day one", "Deployed, documented and handed over"],
     work: [["revtrack-gst-invoicing", "RevTrack"], ["hr-automation-platform", "HR Automation Platform"]],
     demo: "build",
+    page: "web-development",
   },
   {
     t: "AI & agents",
@@ -26,6 +27,7 @@ const SERVICES: { t: string; d: string; s: string[]; get: string[]; work: [strin
     get: ["Agents that work inside your tools, not a chat box", "A person approves anything risky", "Runs on your accounts and your data"],
     work: [["ai-voice-sales-agent", "AI Sales Voice Agent"], ["meta-ads-automation", "Performance Marketing Automation"]],
     demo: "agent",
+    page: "ai-agents",
   },
   {
     t: "Automation",
@@ -34,6 +36,7 @@ const SERVICES: { t: string; d: string; s: string[]; get: string[]; work: [strin
     get: ["The repeated task mapped before anything is built", "Runs on a schedule or a trigger", "Alerts you when something needs a person"],
     work: [["content-seo-automation", "Content and SEO Automation Engine"], ["ecommerce-order-automation", "E-commerce Order and Shipping"]],
     demo: "schedule",
+    page: "ai-automation",
   },
   {
     t: "Edge & speed",
@@ -42,6 +45,16 @@ const SERVICES: { t: string; d: string; s: string[]; get: string[]; work: [strin
     get: ["Sites and workers on Cloudflare's edge", "Core Web Vitals checked before launch", "Caching and images tuned"],
     work: [["ecommerce-order-automation", "E-commerce Order and Shipping"], ["ai-voice-sales-agent", "AI Sales Voice Agent"]],
     demo: "speed",
+    page: "website-redesign",
+  },
+  {
+    t: "AI video & images",
+    d: "Product reels, carousels and ad creatives, made with AI.",
+    s: ["Reels", "Carousels", "Ad creatives"],
+    get: ["Reels and carousels in your brand style", "Your real product kept accurate", "Fresh pieces every week if you need them"],
+    work: [],
+    demo: "build",
+    page: "ai-video-images",
   },
 ]
 
@@ -60,7 +73,7 @@ function MiniDemo({ kind, active }: { kind: Demo; active: boolean }) {
         .fromTo(q("[data-cur]"), { x: 150, y: 50 }, { x: 52, y: 14, duration: 0.6, ease: "power2.inOut" })
         .to(q("[data-cur]"), { x: 120, y: 40, duration: 0.45, ease: "power2.inOut" })
         .to(q("[data-sel]"), { attr: { width: 68, height: 26 }, duration: 0.45, ease: "power2.inOut" }, "<")
-        .to(q("[data-sel]"), { fill: "#2B3BFF", duration: 0.15 })
+        .to(q("[data-sel]"), { attr: { "fill-opacity": 0.3 }, duration: 0.15 })
         .to({}, { duration: 0.5 })
     } else if (kind === "schedule") {
       t.from(q("[data-log]"), { opacity: 0, x: -6, duration: 0.25, stagger: 0.45 }).to({}, { duration: 0.6 })
@@ -94,7 +107,7 @@ function MiniDemo({ kind, active }: { kind: Demo; active: boolean }) {
         <g fill="#111">
           <rect data-b x="0" y="0" width="168" height="8" />
           <rect data-b x="0" y="12" width="36" height="44" />
-          <rect data-b x="42" y="12" width="60" height="20" fill="#2B3BFF" />
+          <rect data-b x="42" y="12" width="60" height="20" fill="#111" fillOpacity="0.35" />
           <rect data-b x="108" y="12" width="60" height="20" />
           <rect data-b x="42" y="36" width="126" height="20" fill="none" stroke="#111" />
         </g>
@@ -102,21 +115,21 @@ function MiniDemo({ kind, active }: { kind: Demo; active: boolean }) {
       {kind === "agent" && (
         <g>
           <rect x="52" y="14" width="68" height="26" fill="none" stroke="#111" />
-          <rect data-sel x="52" y="14" width="0" height="0" fill="#2B3BFF" fillOpacity="0.15" stroke="#2B3BFF" />
+          <rect data-sel x="52" y="14" width="0" height="0" fill="#111" fillOpacity="0.12" stroke="#111" />
           <text x="60" y="30" style={mono} fill="#111">invoice</text>
           <path data-cur d="M0 0 L0 13 L3.5 10 L6 15.5 L8 14.5 L5.6 9.2 L10.4 9.2 Z" fill="#111" stroke="#fff" strokeWidth="1" />
         </g>
       )}
       {kind === "schedule" &&
         ["08:00  report    ✓", "08:05  invoices  ✓", "08:10  replies   ✓"].map((l, i) => (
-          <text key={l} data-log x="0" y={14 + i * 18} style={{ ...mono, whiteSpace: "pre" }} fill={i === 2 ? "#2B3BFF" : "#111"}>
+          <text key={l} data-log x="0" y={14 + i * 18} style={{ ...mono, whiteSpace: "pre" }} fill="#111">
             {l}
           </text>
         ))}
       {kind === "speed" && (
         <g>
           <rect x="0" y="22" width="150" height="10" fill="none" stroke="#111" />
-          <rect data-bar x="0" y="22" width="150" height="10" fill="#2B3BFF" />
+          <rect data-bar x="0" y="22" width="150" height="10" fill="#111" />
           <text data-ms x="0" y="50" style={mono} fill="#111">
             38 ms
           </text>
@@ -134,12 +147,12 @@ function Row({ v, i, open, onToggle }: { v: (typeof SERVICES)[number]; i: number
       data-row
       onPointerEnter={(e) => e.pointerType === "mouse" && setHover(true)}
       onPointerLeave={() => setHover(false)}
-      className="group relative overflow-hidden border-t border-[#111] last:border-b"
+      className="group relative overflow-hidden border-t border-ink last:border-b"
     >
       {/* gray wipe on hover */}
       <span
         aria-hidden
-        className={`absolute inset-0 origin-left bg-[#D2CDC2] transition-transform duration-500 ease-[cubic-bezier(.7,0,.2,1)] group-hover:scale-x-100 motion-reduce:transition-none ${open ? "scale-x-100" : "scale-x-0"}`}
+        className={`absolute inset-0 origin-left bg-press transition-transform duration-500 ease-[cubic-bezier(.7,0,.2,1)] group-hover:scale-x-100 motion-reduce:transition-none ${open ? "scale-x-100" : "scale-x-0"}`}
       />
       <button
         type="button"
@@ -147,7 +160,7 @@ function Row({ v, i, open, onToggle }: { v: (typeof SERVICES)[number]; i: number
         aria-controls={`${id}-panel`}
         aria-labelledby={`${id}-title`}
         onClick={onToggle}
-        className={`${focus} relative flex w-full flex-col gap-3 py-7 text-left md:grid md:grid-cols-12 md:items-center md:gap-6 md:py-9`}
+        className={`relative flex w-full flex-col gap-3 py-7 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink text-left md:grid md:grid-cols-12 md:items-center md:gap-6 md:py-9`}
       >
         <span className={`${label} md:col-span-1`}>0{i + 1}</span>
         <span id={`${id}-title`} className={`${dM} flex items-center justify-between gap-4 md:col-span-4 md:justify-start`}>
@@ -156,7 +169,7 @@ function Row({ v, i, open, onToggle }: { v: (typeof SERVICES)[number]; i: number
             +
           </span>
         </span>
-        <span className="text-[15px] leading-normal text-[#5E5B55] group-hover:text-[#3F3C37] md:col-span-4">{v.d}</span>
+        <span className="text-[15px] leading-normal text-soft group-hover:text-ink md:col-span-4">{v.d}</span>
         <span className="relative hidden min-h-14 md:col-span-3 md:flex md:items-center md:justify-end">
           {/* tool chips, swapped for the mini demo while the row is hovered or open */}
           <span className={`flex flex-wrap justify-end gap-2 transition-opacity duration-300 ${hover || open ? "opacity-0" : ""}`}>
@@ -187,22 +200,22 @@ function Row({ v, i, open, onToggle }: { v: (typeof SERVICES)[number]; i: number
               <MiniDemo kind={v.demo} active={open} />
             </div>
             <div className="md:col-span-4 md:col-start-2">
-              <p className={`${label} text-[#5E5B55]`}>What you get</p>
+              <p className={`${label} text-soft`}>What you get</p>
               <ul className="mt-3 space-y-2">
                 {v.get.map((g) => (
                   <li key={g} className="flex gap-3 leading-snug">
-                    <span aria-hidden className="mt-2 size-1.5 shrink-0 bg-[#2B3BFF]" />
+                    <span aria-hidden className="mt-2 size-1.5 shrink-0 bg-ink" />
                     {g}
                   </li>
                 ))}
               </ul>
             </div>
             <div className="md:col-span-4">
-              <p className={`${label} text-[#5E5B55]`}>Related work</p>
-              <ul className="mt-3 border-t border-[#111]/20">
-                {v.work.map(([slug, name]) => (
-                  <li key={slug} className="border-b border-[#111]/20">
-                    <Link href={`/work/${slug}`} className={`${focus} group/l flex min-h-11 items-center justify-between gap-4 py-2 hover:text-[#2B3BFF]`}>
+              <p className={`${label} text-soft`}>{v.work.length ? "Related work" : "See it"}</p>
+              <ul className="mt-3 border-t border-ink/20">
+                {[...v.work.map(([slug, name]) => [`/work/${slug}`, name]), [`/services/${v.page}`, "Full service page"]].map(([href, name]) => (
+                  <li key={href} className="border-b border-ink/20">
+                    <Link href={href} className={`${focus} group/l flex min-h-11 items-center justify-between gap-4 py-2 hover:underline`}>
                       {name}
                       <span aria-hidden className="transition-transform group-hover/l:translate-x-1">→</span>
                     </Link>
@@ -213,7 +226,7 @@ function Row({ v, i, open, onToggle }: { v: (typeof SERVICES)[number]; i: number
             <div className="md:col-span-3 md:flex md:items-end md:justify-end">
               <CalBookingButton
                 calLink="hehehem-s8zjfl/15min"
-                className={`${label} ${focus} flex min-h-11 w-full cursor-pointer items-center justify-between gap-4 bg-[#111] px-5 text-[#F2F0EB] hover:bg-[#2B3BFF] md:w-auto`}
+                className={`${book} w-full justify-between md:w-auto`}
               >
                 Book a call about this <span aria-hidden>→</span>
               </CalBookingButton>
@@ -252,6 +265,9 @@ export default function Services() {
           <Row key={v.t} v={v} i={i} open={open === i} onToggle={() => setOpen(open === i ? null : i)} />
         ))}
       </ul>
+      <Link href="/services" className={`${label} ${focus} mt-8 inline-flex min-h-11 items-center gap-2 hover:underline`}>
+        All services, including Shopify, redesigns and maintenance <span aria-hidden>→</span>
+      </Link>
     </section>
   )
 }

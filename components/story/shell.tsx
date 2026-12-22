@@ -4,42 +4,80 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "re
 import Link from "next/link"
 import gsap from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
+import { Coffee, FileText, Github, Instagram, Linkedin, Mail } from "lucide-react"
 import { CalBookingButton } from "@/components/cal-booking"
 import { CAL_LINK } from "@/lib/site"
-import { bodyL, dM, dXL, focus, label, ScatterText, Scramble, usePrefersMotion } from "./kit"
+import { bodyL, book, dXL, focus, label, mono, ScatterText, Scramble, usePrefersMotion } from "./kit"
 import OrbitBand from "./orbit-band"
 
 gsap.registerPlugin(ScrollTrigger)
 
 const ext = { target: "_blank", rel: "noopener noreferrer" }
-const contacts = [
-  { text: "Email", href: "mailto:hemvaria007@gmail.com", detail: "hemvaria007@gmail.com" },
-  { text: "WhatsApp", href: "https://wa.me/918200487838", detail: "+91 82004 87838", ...ext },
-  { text: "LinkedIn", href: "https://linkedin.com/in/hem-varia", detail: "in/hem-varia", ...ext },
-  { text: "Instagram", href: "https://instagram.com/hehehem.exe", detail: "@hehehem.exe", ...ext },
-  { text: "GitHub", href: "https://github.com/HemVaria", detail: "HemVaria", ...ext },
-  { text: "Resume", href: "/resume.pdf", detail: "PDF", ...ext },
-  { text: "Buy me a coffee", href: "https://www.buymeacoffee.com/hehehem", detail: "Say thanks", ...ext },
+// WhatsApp's mark isn't in lucide; this one is Tabler's (MIT), drawn on the same grid.
+const WhatsApp = (props: React.SVGProps<SVGSVGElement>) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" {...props}>
+    <path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21" />
+    <path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1" />
+  </svg>
+)
+const write = [
+  { text: "Email", Icon: Mail, detail: "hemvaria007@gmail.com", href: "mailto:hemvaria007@gmail.com" },
+  { text: "WhatsApp", Icon: WhatsApp, detail: "+91 82004 87838", href: "https://wa.me/918200487838", ...ext },
 ]
-const calls = [
-  { text: "15-minute call", link: "hehehem-s8zjfl/15min", detail: "Quick question" },
-  { text: "30-minute call", link: CAL_LINK, detail: "Talk it through" },
+const links = [
+  { text: "LinkedIn", Icon: Linkedin, href: "https://linkedin.com/in/hem-varia" },
+  { text: "Instagram", Icon: Instagram, href: "https://instagram.com/hehehem.exe" },
+  { text: "GitHub", Icon: Github, href: "https://github.com/HemVaria" },
+  { text: "Resume", Icon: FileText, href: "/resume.pdf" },
+  { text: "Coffee", Icon: Coffee, href: "https://www.buymeacoffee.com/hehehem", before: "Buy me a " },
 ]
 // "/#id" links scroll in place on the home page and navigate there from other pages.
 const sections = [
-  { text: "What I do", href: "/#services", detail: "Four things" },
+  { text: "Services", href: "/services", detail: "What I do" },
+  { text: "For agencies", href: "/services/white-label-agencies", detail: "White label" },
   { text: "Projects", href: "/#work", detail: "Things I built" },
   { text: "Case studies", href: "/work", detail: "How they work" },
   { text: "Blog", href: "/blog", detail: "Build notes" },
   { text: "Let's talk", href: "#talk", detail: "Say hi" },
 ]
-const row = "flex items-center justify-between gap-4 border-b border-[#111] py-4"
-const rowLink = (size: string) => `${size} ${focus} inline-flex min-h-11 items-center text-left hover:text-[#2B3BFF] active:opacity-60`
 // Menu type scales with the shorter of width and height, so the panel never overflows.
 const menuBig = "text-[clamp(1.9rem,min(5.2vw,7vh),4.75rem)] font-bold leading-[0.95] tracking-[-0.045em]"
-const menuSmall = "text-[clamp(1.25rem,min(2.4vw,3.6vh),2.25rem)] font-semibold leading-none tracking-[-0.03em]"
-const menuRow = "flex items-center justify-between gap-4 border-b border-[#111] py-[min(1rem,1.6vh)]"
-const barLink = `${focus} inline-flex h-11 items-center px-2 hover:text-[#2B3BFF]`
+const menuRow = "flex items-center justify-between gap-4 border-b border-ink py-[min(1rem,1.6vh)]"
+const barLink = `${focus} inline-flex h-11 items-center px-2 underline-offset-4 hover:underline`
+
+// Every way to reach me, in the menu and the footer: book first, then write, then the rest as icons.
+function Contact() {
+  const tile = `${focus} relative flex transition-colors duration-150 hover:bg-ink hover:text-paper focus-visible:z-10 active:opacity-70`
+  return (
+    <div className="@container flex flex-col gap-3">
+      <CalBookingButton calLink={CAL_LINK} className={`${book} min-h-14! w-full justify-between! px-6! text-[13px]!`}>
+        Book a 30-minute call <span aria-hidden>→</span>
+      </CalBookingButton>
+      <div data-row className="grid grid-cols-2 gap-3">
+        {write.map(({ text, Icon, detail, ...a }) => (
+          <a key={text} {...a} className={`${tile} min-h-14 items-center gap-3 border border-ink px-4`}>
+            <Icon aria-hidden className="size-5 shrink-0" strokeWidth={1.75} />
+            <span className="text-lg font-medium tracking-[-0.02em]">{text}</span>
+            <span className={`${label} ml-auto hidden opacity-60 @2xl:block`}>{detail}</span>
+          </a>
+        ))}
+      </div>
+      <ul data-row className="grid grid-cols-5 divide-x divide-ink border border-ink">
+        {links.map(({ text, Icon, before, href }) => (
+          <li key={text}>
+            <a href={href} {...ext} className={`${tile} min-h-[4.75rem] flex-col items-center justify-center gap-2.5 @min-[52rem]:min-h-14 @min-[52rem]:flex-row`}>
+              <Icon aria-hidden className="size-[22px] shrink-0" strokeWidth={1.75} />
+              <span className={`${mono} text-[min(11px,3vw)] font-medium uppercase @lg:tracking-[0.14em]`}>
+                {before && <span className="sr-only @min-[52rem]:not-sr-only">{before}</span>}
+                {text}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
 
 // Navigation that opens into the same link rows as the footer.
 export function Menu() {
@@ -48,7 +86,7 @@ export function Menu() {
   const progress = useRef<HTMLSpanElement>(null)
   const motion = usePrefersMotion()
 
-  // Thin accent line under the bar: how far down the page you are.
+  // Thin line under the bar: how far down the page you are.
   useEffect(() => {
     const st = ScrollTrigger.create({
       start: 0,
@@ -68,7 +106,7 @@ export function Menu() {
       gsap
         .timeline()
         .fromTo(el, { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: 0.6, ease: "power4.inOut" })
-        .from("[data-row]", { y: 18, opacity: 0, duration: 0.5, ease: "power3.out", stagger: 0.04, clearProps: "transform,opacity" }, 0.2)
+        .from(el.querySelectorAll("[data-row]"), { y: 18, opacity: 0, duration: 0.5, ease: "power3.out", stagger: 0.04, clearProps: "transform,opacity" }, 0.2)
     }
     const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false)
     addEventListener("keydown", esc)
@@ -97,7 +135,7 @@ export function Menu() {
     <>
       {/* Floating liquid-glass bar: no borders, just blur, a light rim and a sheen. */}
       <header className="pointer-events-none fixed inset-x-0 top-3 z-40 flex justify-center px-3 md:top-4">
-        <div className="pointer-events-auto relative flex h-14 w-full max-w-[880px] items-center justify-between gap-3 overflow-hidden rounded-full bg-white/35 pr-2 pl-2 shadow-[0_10px_40px_-10px_rgba(17,17,17,0.18),inset_0_1px_0_rgba(255,255,255,0.8),inset_0_-1px_0_rgba(255,255,255,0.3)] ring-1 ring-white/60 backdrop-blur-xl backdrop-saturate-150">
+        <div className="pointer-events-auto relative flex h-14 w-full max-w-[880px] items-center justify-between gap-3 overflow-hidden rounded-full bg-white/80 pr-2 pl-2 shadow-[0_10px_40px_-10px_rgba(17,17,17,0.18),inset_0_1px_0_rgba(255,255,255,0.8),inset_0_-1px_0_rgba(255,255,255,0.3)] ring-1 ring-white/60 backdrop-blur-xl backdrop-saturate-150">
           <span
             aria-hidden
             className="pointer-events-none absolute inset-0 bg-[linear-gradient(115deg,rgba(255,255,255,0.55)_0%,rgba(255,255,255,0)_38%,rgba(255,255,255,0)_62%,rgba(255,255,255,0.3)_100%)]"
@@ -113,18 +151,18 @@ export function Menu() {
               alt=""
               width={40}
               height={40}
-              className="size-10 rounded-full object-cover ring-2 ring-white/80 transition-shadow hover:ring-[#2B3BFF]"
+              className="size-10 rounded-full object-cover ring-2 ring-white/80 transition-shadow hover:ring-ink"
             />
           </Link>
 
           <p className={`${label} relative hidden items-center gap-3 md:flex`}>
             <span aria-hidden className="relative flex size-2">
-              <span className="absolute inset-0 animate-ping rounded-full bg-[#2B3BFF] opacity-60 motion-reduce:animate-none" />
-              <span className="relative size-2 rounded-full bg-[#2B3BFF]" />
+              <span className="absolute inset-0 animate-ping rounded-full bg-ink opacity-40 motion-reduce:animate-none" />
+              <span className="relative size-2 rounded-full bg-ink" />
             </span>
             <Status />
-            <span aria-hidden className="text-[#111]/30">/</span>
-            <span className="text-[#5E5B55]">
+            <span aria-hidden className="text-ink/30">/</span>
+            <span className="text-soft">
               <Clock />
             </span>
           </p>
@@ -134,7 +172,7 @@ export function Menu() {
             aria-expanded={open}
             aria-controls="menu"
             onClick={() => setOpen(true)}
-            className={`${label} ${focus} group relative flex h-10 items-center gap-3 rounded-full bg-[#111] pr-4 pl-5 text-[#F2F0EB] transition-colors hover:bg-[#2B3BFF] active:scale-95`}
+            className={`${label} ${focus} group relative flex h-10 items-center gap-3 rounded-full bg-ink pr-4 pl-5 text-paper transition-[transform,background-color] duration-150 ease-out hover:bg-ink/80 active:scale-[0.97]`}
           >
             Menu
             <span aria-hidden className="flex w-4 flex-col gap-[5px]">
@@ -142,7 +180,7 @@ export function Menu() {
               <span className="h-px w-full bg-current transition-transform duration-300 group-hover:-translate-x-[3px]" />
             </span>
           </button>
-          <span ref={progress} aria-hidden className="absolute inset-x-8 bottom-0 h-0.5 origin-left scale-x-0 rounded-full bg-[#2B3BFF]" />
+          <span ref={progress} aria-hidden className="absolute inset-x-8 bottom-0 h-0.5 origin-left scale-x-0 rounded-full bg-ink" />
         </div>
       </header>
       {open && (
@@ -153,7 +191,7 @@ export function Menu() {
           aria-modal="true"
           aria-label="Menu"
           data-lenis-prevent
-          className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-[#F2F0EB] px-5 pb-8 md:px-12"
+          className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-paper px-5 pb-8 md:px-12"
         >
           <div className="flex h-14 shrink-0 items-center justify-between pt-3 md:pt-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -161,39 +199,24 @@ export function Menu() {
             <button
               type="button"
               onClick={close}
-              className={`${label} ${focus} flex h-10 items-center gap-3 rounded-full bg-[#111] px-5 text-[#F2F0EB] transition-colors hover:bg-[#2B3BFF] active:scale-95`}
+              className={`${label} ${focus} flex h-10 items-center gap-3 rounded-full bg-ink px-5 text-paper transition-[transform,background-color] duration-150 ease-out hover:bg-ink/80 active:scale-[0.97]`}
             >
               Close <span aria-hidden className="text-sm leading-none">×</span>
             </button>
           </div>
           {/* Sized by viewport height too, so every row fits on short screens. */}
-          <nav aria-label="Main" className="mt-6 grid flex-1 gap-10 md:mt-[4vh] md:grid-cols-2 md:gap-16">
+          <nav aria-label="Main" className="mt-6 grid flex-1 content-start gap-8 md:mt-[4vh] md:grid-cols-2 md:gap-16">
             <ul>
               {sections.map((s) => (
-                <li key={s.text} data-row className={`${row} first:border-t`}>
-                  <a href={s.href} onClick={(e) => go(e, s.href)} className={rowLink(menuBig)}>
+                <li key={s.text} data-row className={`${menuRow} first:border-t`}>
+                  <a href={s.href} onClick={(e) => go(e, s.href)} className={`${menuBig} ${focus} inline-flex min-h-11 items-center text-left active:opacity-60 motion-reduce:hover:underline`}>
                     <ScatterText text={s.text} />
                   </a>
-                  <span className={`${label} text-[#5E5B55]`}>{s.detail}</span>
+                  <span className={`${label} text-soft`}>{s.detail}</span>
                 </li>
               ))}
             </ul>
-            <ul>
-              <li data-row className={`${menuRow} first:border-t`}>
-                <CalBookingButton calLink={CAL_LINK} className={rowLink(menuSmall)}>
-                  <ScatterText text="Book a call" />
-                </CalBookingButton>
-                <span className={`${label} text-[#5E5B55]`}>30 minutes</span>
-              </li>
-              {contacts.map(({ text, detail, ...a }) => (
-                <li key={text} data-row className={`${menuRow} first:border-t`}>
-                  <a {...a} className={rowLink(menuSmall)}>
-                    <ScatterText text={text} />
-                  </a>
-                  <span className={`${label} text-right text-[#5E5B55]`}>{detail}</span>
-                </li>
-              ))}
-            </ul>
+            <Contact />
           </nav>
         </div>
       )}
@@ -236,51 +259,26 @@ export function Clock() {
 }
 
 export function Footer() {
-  // The Courier agent in "Your turn." delivers the visitor's idea here; it is attached to the WhatsApp link.
-  const [idea, setIdea] = useState("")
-  useEffect(() => {
-    const on = (e: Event) => setIdea((e as CustomEvent<{ text: string }>).detail.text)
-    addEventListener("agents:idea", on)
-    return () => removeEventListener("agents:idea", on)
-  }, [])
   return (
     <footer
       id="talk"
-      className="flex min-h-svh scroll-mt-20 flex-col justify-between border-t-2 border-[#111] px-5 pt-16 pb-8 md:px-12"
+      className="flex min-h-svh scroll-mt-20 flex-col justify-between border-t-2 border-ink px-5 pt-16 pb-8 md:px-12"
     >
       <div>
         <OrbitBand />
         <Scramble as="h2" text="Let's talk." className={dXL.replace(" uppercase", "")} />
-        <p className={`${bodyL} mt-6 max-w-[38ch] text-[#5E5B55]`}>
+        <p className={`${bodyL} mt-6 max-w-[38ch] text-balance text-soft`}>
           Got a task your team repeats every week? Tell me about it.
         </p>
-        <ul className="mt-10 md:mt-16 md:w-2/3">
-          {calls.map((c) => (
-            <li key={c.text} className={`${row} first:border-t`}>
-              <CalBookingButton calLink={c.link} className={rowLink(dM)}>
-                <ScatterText text={c.text} />
-              </CalBookingButton>
-              <span className={`${label} text-[#5E5B55]`}>{c.detail}</span>
-            </li>
-          ))}
-          {contacts.map(({ text, detail, ...a }) => {
-            const mine = text === "WhatsApp" && idea
-            return (
-              <li key={text} className={row}>
-                <a
-                  {...a}
-                  href={mine ? `${a.href}?text=${encodeURIComponent(`Hi Hem, I'd like to build this: ${idea}`)}` : a.href}
-                  className={rowLink(dM)}
-                >
-                  <ScatterText text={text} />
-                </a>
-                <span className={`${label} max-w-[55%] text-right ${mine ? "text-[#2B3BFF]" : "text-[#5E5B55]"}`}>
-                  {mine ? `Your idea is attached: ${idea.toLowerCase()}` : detail}
-                </span>
-              </li>
-            )
-          })}
-        </ul>
+        <div className="mt-10 md:mt-16 md:w-2/3">
+          <Contact />
+          <CalBookingButton
+            calLink="hehehem-s8zjfl/15min"
+            className={`${label} ${focus} mt-2 inline-flex min-h-11 cursor-pointer items-center underline underline-offset-4 hover:no-underline`}
+          >
+            Or book a 15-minute call
+          </CalBookingButton>
+        </div>
       </div>
       <div className={`${label} flex flex-col items-start gap-2 pt-8 md:flex-row md:items-center md:justify-between`}>
         <p>
@@ -311,7 +309,7 @@ export default function PageShell({ children }: { children: ReactNode }) {
   return (
     <div
       id="top"
-      className="min-h-screen bg-[#F2F0EB] font-(family-name:--font-story-sans) text-[#111] [-webkit-tap-highlight-color:transparent] selection:bg-[#2B3BFF] selection:text-white [&_a]:touch-manipulation [&_button]:touch-manipulation"
+      className="min-h-screen bg-paper font-(family-name:--font-story-sans) text-ink [-webkit-tap-highlight-color:transparent] selection:bg-signal selection:text-ink [&_a]:touch-manipulation [&_button]:touch-manipulation"
     >
       <Menu />
       {children}
