@@ -139,18 +139,7 @@ Edit `components/projects.tsx` and add to the `projects` array:
 
 ## 🌐 Deployment
 
-### Deploy to Vercel (Recommended)
-
-1. **Push to GitHub**
-   ```bash
-   git push origin main
-   ```
-
-2. **Deploy with Vercel**
-   - Visit [vercel.com](https://vercel.com)
-   - Connect your GitHub repository
-   - Click "Deploy"
-   - Vercel will auto-deploy on every push to `main`
+Every push to `main` is built and published on Cloudflare Workers. Settings are in `wrangler.jsonc`.
 
 ## 📄 License
 
@@ -158,7 +147,7 @@ This project is licensed under the **MIT License** — see the [LICENSE](LICENSE
 
 ## 🔗 Links
 
-- **Portfolio**: [hehehem.vercel.app](https://hehehem.vercel.app)
+- **Portfolio**: [hello.hehehem.workers.dev](https://hello.hehehem.workers.dev)
 - **GitHub**: [@HemVaria](https://github.com/HemVaria)
 - **LinkedIn**: [Hem Varia](https://linkedin.com/in/hemvaria)
 - **Email**: hemvaria007@gmail.com
