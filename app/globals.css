@@ -82,13 +82,13 @@
   --font-mono: "Geist Mono", "Geist Mono Fallback";
   --font-serif: "Newsreader", "Newsreader Fallback"; /* new serif for headings */
   /* The site's colours. Signal is for booking a call and nothing else on the page (only the project drawings echo it), so it always stands out.
-     Checked: signal on paper 3.2:1, on ink 5.4:1, ink text on signal 5.4:1; soft on paper 6.2:1. */
+     Checked: white text on signal 4.6:1, which is why it is a shade deeper than a pure orange; soft on paper 6.2:1. */
   --color-paper: #f5f5f3;
   --color-surface: #ffffff;
   --color-ink: #111111;
   --color-soft: #5c5c58;
   --color-press: #e4e4e0;
-  --color-signal: #fa4616;
+  --color-signal: #d93a0c;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -247,4 +247,10 @@
   50% {
     transform: translateY(-10px);
   }
+}
+
+/* Sound rings around the AI orb (components/story/voice-orb.tsx) */
+@keyframes orb-ring {
+  from { transform: scale(1); opacity: 0.45; }
+  to { transform: scale(1.7); opacity: 0; }
 }

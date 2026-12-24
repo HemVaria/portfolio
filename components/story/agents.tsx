@@ -8,7 +8,7 @@ import { FINE, focus, label, MOTION } from "./kit"
 gsap.registerPlugin(MotionPathPlugin)
 
 export const INK = "#111111"
-const SIGNAL = "#FA4616" // --color-signal; only the agent that points at the booking button wears it
+const SIGNAL = "#d93a0c" // --color-signal; only the agent that points at the booking button wears it
 const ARROW = "M0 0 L0 19 L5 14.6 L8.6 22.6 L11.6 21.2 L8.1 13.4 L15 13.4 Z"
 const HIDDEN = "inset(0% 100% 100% 0%)"
 const SHOWN = "inset(0% 0% 0% 0%)"
@@ -37,7 +37,7 @@ export function makeAgent(root: HTMLElement, name: string, color: string): Agent
   const el = document.createElement("div")
   el.className = "absolute top-0 left-0"
   el.style.visibility = "hidden"
-  el.innerHTML = `<div class="relative" style="transform-origin:0 0"><svg width="16" height="23" viewBox="-1 -1 17 25" style="display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))"><path d="${ARROW}" fill="${color}" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg><span data-tag class="absolute top-5 left-3 px-2 py-0.5 font-mono text-[10px] tracking-wider whitespace-nowrap uppercase" style="background:${color};color:${color === INK ? "#fff" : INK}">${name}</span></div>`
+  el.innerHTML = `<div class="relative" style="transform-origin:0 0"><svg width="16" height="23" viewBox="-1 -1 17 25" style="display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))"><path d="${ARROW}" fill="${color}" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg><span data-tag class="absolute top-5 left-3 px-2 py-0.5 font-mono text-[10px] tracking-wider whitespace-nowrap uppercase" style="background:${color};color:#fff">${name}</span></div>`
   root.append(el)
   const push = el.firstElementChild as HTMLElement
   return { el, push, tag: push.querySelector<HTMLElement>("[data-tag]")!, color }
@@ -52,7 +52,7 @@ export function makeBox(root: HTMLElement, color: string): Box {
   // The size label sits bottom left: the cursor finishes the drag at the bottom right.
   el.innerHTML =
     corner("top", "left") + corner("top", "right") + corner("bottom", "left") + corner("bottom", "right") +
-    `<span data-size class="absolute top-full left-0 mt-2 px-1.5 py-0.5 font-mono text-[10px] whitespace-nowrap" style="background:${color};color:${color === INK ? "#fff" : INK}"></span>`
+    `<span data-size class="absolute top-full left-0 mt-2 px-1.5 py-0.5 font-mono text-[10px] whitespace-nowrap" style="background:${color};color:#fff"></span>`
   root.append(el)
   return { el, size: el.querySelector<HTMLElement>("[data-size]")! }
 }

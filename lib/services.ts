@@ -56,7 +56,7 @@ export const services: Service[] = [
     faq: [
       ["Will you ever contact my client?", "No. I work only with you, under NDA. Your client sees your agency, not me."],
       ["Can I mark up your price?", "Yes. You get a fixed price and set your own price to the client. What you charge is your business."],
-      ["What can I resell?", "AI automation, AI voice and lead follow-up agents, AI product reels and carousels, websites, Shopify stores and MVPs. The order automation, the AI voice agent and RevTrack, my team's own SaaS, are all live today. Their case studies are below."],
+      ["What can I resell?", "AI automation, AI voice and lead follow-up agents, AI product reels and carousels, websites, Shopify stores and MVPs. I've already built an all-in-one order automation, an AI voice agent and RevTrack, my team's own SaaS. See their case studies on this page."],
       ["What if the client changes the scope?", "Changes get a new fixed quote before any extra work, so your margin never quietly disappears."],
     ],
     work: ["ai-voice-sales-agent", "ecommerce-order-automation", "revtrack-gst-invoicing"],
@@ -117,21 +117,22 @@ export const services: Service[] = [
     h1: "Shopify and e-commerce development for D2C brands",
     metaTitle: "Shopify Development and E-commerce Websites | Hem Varia",
     description:
-      "Shopify and e-commerce website development for D2C brands in India and abroad: store setup, custom features, and orders that ship themselves.",
+      "Shopify and e-commerce website development for D2C brands in India and abroad: store setup, custom features and full order automation, from invoice to delivery.",
     intro:
-      "A store that looks like your brand and runs without daily busywork: orders, shipping, invoices and customer updates handled automatically.",
+      "A store that looks like your brand and runs without daily busywork: invoices, shipping, tracking and order updates, all handled in one place.",
     forWho: ["You're launching a D2C brand online", "Your store works but daily order work eats hours", "You need a feature your theme or apps can't do", "You ship with Shiprocket or a similar courier service"],
     get: [
       "Shopify store setup or a custom e-commerce site",
-      "Orders sent to shipping automatically, with tracking back to the customer",
+      "Full order automation, all in one: invoices, shipping labels, courier booking and tracking",
+      "Order updates on the platform you already use, like email, WhatsApp or Slack",
       "Custom features through the Shopify API",
       "Fast product pages that work well on phones",
-      "Invoices and stock updates without manual copying",
+      "Stock updates without manual copying",
     ],
     process: PROCESS,
     faq: [
       ["Shopify or a custom store?", "Shopify for most brands: it's reliable and easy to run. Custom only when the business needs something Shopify can't do well."],
-      ["Can you connect Shopify to Shiprocket?", "Yes. That's live today: orders ship themselves and tracking goes back to the customer. See the case study below."],
+      ["Can you connect Shopify to Shiprocket?", "Yes. I've built it for a brand selling on Shopify and Amazon: orders ship themselves, invoices and labels are made, and tracking goes back to the store. See the case study on this page."],
       ["Can you fix my existing store?", "Yes. Speed, design, checkout and automation can be improved without starting over."],
     ],
     work: ["ecommerce-order-automation", "meta-ads-automation"],
@@ -149,6 +150,7 @@ export const services: Service[] = [
     get: [
       "The repeated work mapped before anything is built",
       "Automations that run on a schedule or a trigger",
+      "Full e-commerce order automation if you sell online: invoices, shipping, tracking and updates in one place",
       "A person approves anything risky, like money or messages to customers",
       "Alerts when something needs a human",
       "Runs on your own accounts and data",
@@ -180,7 +182,7 @@ export const services: Service[] = [
     ],
     process: PROCESS,
     faq: [
-      ["How fast can an AI agent call a new lead?", "Within seconds of the signup. That's live today, see the case study below."],
+      ["How fast can an AI agent call a new lead?", "Within seconds of the signup. I've built one that also texts a payment link or books a callback. See the case study on this page."],
       ["Can it speak Hindi or Hinglish?", "Yes, voice agents can be set up for English, Hindi and mixed speech, and tested with real calls before launch."],
       ["What does it cost to run?", "You pay the voice and AI providers per minute of calls, on your own accounts. The cost is estimated in the plan."],
     ],
@@ -268,7 +270,7 @@ export const services: Service[] = [
     faq: [
       ["How small should an MVP be?", "Small enough to launch soon, complete enough that a user can get the main result. The plan names what's left out on purpose."],
       ["Can it grow into the full product?", "Yes. It's built on the same stack a full product would use, so it grows instead of being rewritten."],
-      ["Have you built a SaaS before?", "Yes. RevTrack, a GST invoicing SaaS for small businesses, is my team's own product, and it is live. See the case study below."],
+      ["Have you built a SaaS before?", "Yes. RevTrack, a GST invoicing SaaS for small businesses, is my team's own product, and it is live. See the case study on this page."],
     ],
     work: ["revtrack-gst-invoicing", "hr-automation-platform"],
   },

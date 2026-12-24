@@ -12,13 +12,13 @@ type Flow = { id: string; t: string; nodes: Node[]; link: [string, string] }
 const FLOWS: Flow[] = [
   {
     id: "orders",
-    t: "Order shipping",
+    t: "E-commerce orders",
     nodes: [
       { tool: "Shopify", icon: "shopify", step: "Order comes in", detail: "From Shopify or Amazon" },
       { tool: "Cloudflare Workers", icon: "cloudflareworkers", step: "Sorts it", detail: "Standard orders go straight through" },
-      { tool: "You", step: "Approves the odd ones", detail: "One signed link, one tap", person: true },
-      { tool: "Shiprocket", step: "Books the courier", detail: "Shipment, invoice and label" },
-      { tool: "Resend", icon: "resend", step: "Tells the customer", detail: "Tracking email, marketplace updated" },
+      { tool: "Shiprocket", step: "Books the courier", detail: "Shipment, label and tracking" },
+      { tool: "SharePoint", step: "Files the paperwork", detail: "Invoice and label saved" },
+      { tool: "Microsoft Teams", step: "Tells the team", detail: "Or the platform you already use" },
     ],
     link: ["/work/ecommerce-order-automation", "Order and shipping automation"],
   },
@@ -38,7 +38,7 @@ const FLOWS: Flow[] = [
     id: "ads",
     t: "Ads reporting",
     nodes: [
-      { tool: "Claude Code", icon: "claude", step: "Runs every morning", detail: "A skill starts the routine" },
+      { tool: "Claude Code", icon: "claude", step: "Starts the report", detail: "One skill runs the routine" },
       { tool: "Meta Marketing API", icon: "meta", step: "Pulls the numbers", detail: "Across every ad account" },
       { tool: "Google Sheets", icon: "googlesheets", step: "Writes the report", detail: "With ideas for a person to read" },
       { tool: "Meta Marketing API", icon: "meta", step: "Builds the campaign", detail: "Paused, zero spend" },
@@ -155,7 +155,7 @@ export default function Tools() {
         </ol>
 
         <div className="mt-8 flex flex-col gap-2 border-t border-ink/15 pt-5 md:flex-row md:items-center md:justify-between">
-          <p className="text-[14px] text-soft">
+          <p className={`text-[14px] text-soft ${f.nodes.some((x) => x.person) ? "" : "invisible max-md:hidden"}`}>
             <span className="mr-2 inline-block w-5 border-t border-dashed border-ink align-middle" aria-hidden />
             Dashed: a person decides
           </p>

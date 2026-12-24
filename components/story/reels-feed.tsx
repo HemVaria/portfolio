@@ -8,7 +8,7 @@ import { CAL_LINK } from "@/lib/site"
 import { bodyL, book, dL, dM, label } from "./tokens"
 
 const ring = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
-const btn = `${label} ${ring} inline-flex min-h-12 cursor-pointer items-center justify-center px-5 transition-[transform,background-color,color] duration-150 ease-out active:scale-[0.97]`
+const btn = `${label} ${ring} inline-flex min-h-12 cursor-pointer items-center justify-center rounded-full px-6 transition-[transform,background-color,color] duration-150 ease-out active:scale-[0.97]`
 const outline = `${btn} border border-paper bg-ink/60 text-paper hover:bg-paper hover:text-ink`
 const whatsapp = (msg: string) => `https://wa.me/918200487838?text=${encodeURIComponent(msg)}`
 

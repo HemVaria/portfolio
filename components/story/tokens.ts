@@ -9,7 +9,7 @@ export const label = `${mono} text-[11px] uppercase tracking-[0.14em] font-mediu
 
 // Two rings, white then ink, so the focus mark shows on light, dark and orange alike.
 export const focus = "focus-visible:outline-2 focus-visible:outline-white focus-visible:shadow-[0_0_0_4px_var(--color-ink)]"
-const btn = `${label} ${focus} inline-flex min-h-12 cursor-pointer items-center justify-center gap-4 px-5 py-3 transition-[transform,background-color,color] duration-150 ease-out active:scale-[0.97]`
-export const book = `${btn} bg-signal text-ink hover:bg-[#ff6b42]` // booking a call, and only that
+const btn = `${label} ${focus} inline-flex min-h-12 cursor-pointer items-center justify-center gap-4 rounded-full px-6 py-3 transition-[transform,background-color,color] duration-150 ease-out active:scale-[0.97]`
+export const book = `${btn} bg-signal text-white hover:bg-[#c2330a]` // booking a call, and only that
 export const solid = `${btn} bg-ink text-paper hover:bg-ink/80`
 export const outline = `${btn} border border-ink hover:bg-ink hover:text-paper`

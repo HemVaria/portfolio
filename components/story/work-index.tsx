@@ -1,10 +1,12 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState, type RefObject } from "react"
+import { useCallback, useEffect, useRef, useState, type ComponentType } from "react"
 import gsap from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
+import { ArrowUpRight } from "lucide-react"
 import { CalBookingButton } from "@/components/cal-booking"
-import { bodyL, book, dL, dM, FINE, focus, label, outline, Scramble, useMedia, usePrefersMotion } from "./kit"
+import { bodyL, book, dL, dM, focus, label, outline, Scramble, usePrefersMotion } from "./kit"
+import { AdsScene, BillScene, CallScene, OrderScene } from "./work-scenes"
 
 type Project = {
   title: string
@@ -16,27 +18,36 @@ type Project = {
   repo?: string
   live?: boolean
   caseStudy?: string
+  Scene?: ComponentType // the first four play as small working screens; the rest are plain rows
 }
 
-const FIRST = 6 // rows before "Show more"
-
-// Live work first, in words a client would use. Every row opens the pitch, never a raw link.
+// In words a client would use. Every card and row opens the pitch, never a raw link.
 const projects: Project[] = [
   {
-    title: "Orders that ship themselves",
-    text: "Normal orders go out on their own. Unusual ones wait for a person's OK.",
+    title: "Full e-commerce automation",
+    text: "Invoices, shipping, tracking and updates. Your whole order process, running in one place.",
     tag: "Live",
     live: true,
-    steps: ["A new order comes in", "It is sorted: normal or unusual", "A person approves the unusual ones", "Shipping label and invoice are made", "Tracking and email go out"],
+    steps: ["A new order comes in", "The courier is booked", "Invoice and shipping label are made", "Tracking goes back to your store", "Your team gets an update"],
     caseStudy: "ecommerce-order-automation",
+    Scene: OrderScene,
   },
   {
     title: "An AI that calls new leads",
     text: "It rings people seconds after they sign up, then sends the right follow-up emails.",
-    tag: "Live",
-    live: true,
+    tag: "Built and tested",
     steps: ["Someone signs up", "The AI calls them within seconds", "It texts a payment link or books a callback", "The right follow-up emails start"],
     caseStudy: "ai-voice-sales-agent",
+    Scene: CallScene,
+  },
+  {
+    title: "Ads that report on themselves",
+    text: "A clear report, useful suggestions, and new campaigns ready for a person to approve.",
+    tag: "Demo on a call",
+    private: true,
+    image: "/images/projects/thumbs/performance-marketing.webp",
+    caseStudy: "meta-ads-automation",
+    Scene: AdsScene,
   },
   {
     title: "RevTrack, simple GST billing",
@@ -45,14 +56,14 @@ const projects: Project[] = [
     live: true,
     image: "/images/projects/thumbs/revtrack.webp",
     caseStudy: "revtrack-gst-invoicing",
+    Scene: BillScene,
   },
   {
-    title: "Ads that report on themselves",
-    text: "A daily report, clear suggestions, and new campaigns ready for a person to approve.",
-    tag: "Demo on a call",
-    private: true,
-    image: "/images/projects/thumbs/performance-marketing.webp",
-    caseStudy: "meta-ads-automation",
+    title: "IMS, an agency in one system",
+    text: "Clients, jobs, approvals and invoices for a creative agency, all in one place.",
+    tag: "Code on GitHub",
+    image: "/images/projects/thumbs/ims.webp",
+    repo: "https://github.com/HemVaria/Ims",
   },
   {
     title: "Ads and videos from one brief",
@@ -67,13 +78,6 @@ const projects: Project[] = [
     tag: "Demo on a call",
     private: true,
     image: "/images/projects/thumbs/invoice-automation.webp",
-  },
-  {
-    title: "IMS, an agency in one system",
-    text: "Clients, jobs, approvals and invoices for a creative agency, all in one place.",
-    tag: "Code on GitHub",
-    image: "/images/projects/thumbs/ims.webp",
-    repo: "https://github.com/HemVaria/Ims",
   },
   {
     title: "AI video editor",
@@ -100,72 +104,15 @@ const projects: Project[] = [
 function Picture({ p, className = "" }: { p: Project; className?: string }) {
   if (p.image)
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={p.image} alt="" className={`block w-full object-cover ${className}`} />
+    return <img src={p.image} alt="" className={`block w-full object-cover grayscale ${className}`} />
   return (
     <ol className={`flex w-full flex-col justify-center gap-2.5 bg-surface px-[8%] text-[clamp(0.75rem,0.6rem+0.5vw,0.9375rem)] leading-tight font-medium ${className}`}>
       {p.steps?.map((s) => (
-        <li key={s} className="relative flex items-center gap-3 before:size-2 before:shrink-0 before:bg-ink after:absolute after:top-1/2 after:left-[3.5px] after:h-[calc(100%+0.625rem)] after:w-px after:bg-ink last:after:hidden">
+        <li key={s} className="relative flex items-center gap-3 before:size-2 before:shrink-0 before:rounded-full before:bg-ink after:absolute after:top-1/2 after:left-[3.5px] after:h-[calc(100%+0.625rem)] after:w-px after:bg-ink last:after:hidden">
           {s}
         </li>
       ))}
     </ol>
-  )
-}
-
-// With a mouse: one small window follows the cursor, and its strip of pictures slides to the row you are on.
-function Preview({ listRef, active, warm }: { listRef: RefObject<HTMLUListElement | null>; active: number; warm: boolean }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const motion = usePrefersMotion()
-
-  useEffect(() => {
-    const el = ref.current
-    const list = listRef.current
-    if (!el || !list) return
-    const d = motion ? 0.45 : 0
-    const x = gsap.quickTo(el, "x", { duration: d, ease: "power3" })
-    const y = gsap.quickTo(el, "y", { duration: d, ease: "power3" })
-    gsap.set(el, { autoAlpha: 0, scale: 0.92 })
-    const place = (e: PointerEvent, jump: boolean) => {
-      const w = el.offsetWidth
-      const h = el.offsetHeight
-      const left = e.clientX + 24 + w > innerWidth ? Math.max(0, e.clientX - 24 - w) : e.clientX + 24
-      const top = e.clientY + 24 + h > innerHeight ? e.clientY - 24 - h : e.clientY + 24
-      if (jump) {
-        x(left, left)
-        y(top, top)
-      } else {
-        x(left)
-        y(top)
-      }
-    }
-    const show = (s: boolean) =>
-      gsap.to(el, { autoAlpha: s ? 1 : 0, scale: s ? 1 : 0.92, duration: motion ? 0.25 : 0, ease: "power3.out", overwrite: "auto" })
-    const move = (e: PointerEvent) => place(e, false)
-    // Scrolling can bring the list under a still mouse, so it starts at the cursor instead of waiting for a move.
-    const enter = (e: PointerEvent) => {
-      place(e, true)
-      show(true)
-    }
-    const leave = () => show(false)
-    list.addEventListener("pointermove", move)
-    list.addEventListener("pointerenter", enter)
-    list.addEventListener("pointerleave", leave)
-    return () => {
-      list.removeEventListener("pointermove", move)
-      list.removeEventListener("pointerenter", enter)
-      list.removeEventListener("pointerleave", leave)
-    }
-  }, [listRef, motion])
-
-  return (
-    <div ref={ref} aria-hidden className="pointer-events-none invisible fixed top-0 left-0 z-30 aspect-video w-[min(380px,46vw)] overflow-hidden border border-ink bg-surface">
-      <div
-        className="absolute inset-0 transition-transform duration-400 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none"
-        style={{ transform: `translateY(-${active * 100}%)` }}
-      >
-        {warm && projects.map((p) => <Picture key={p.title} p={p} className="h-full" />)}
-      </div>
-    </div>
   )
 }
 
@@ -187,12 +134,21 @@ function Funnel({ project, onClose }: { project: Project; onClose: () => void })
       gsap.fromTo(el.parentElement, { opacity: 0 }, { opacity: 1, duration: 0.2 })
       gsap.fromTo(el, { y: 32, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "power3.out" })
     }
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose()
-    addEventListener("keydown", esc)
+    const keys = (e: KeyboardEvent) => {
+      if (e.key === "Escape") return onClose()
+      if (e.key !== "Tab") return
+      // Tab goes round inside the window.
+      const all = el.querySelectorAll<HTMLElement>("button, a")
+      const end = e.shiftKey ? all[0] : all[all.length - 1]
+      if (document.activeElement !== end && el.contains(document.activeElement)) return
+      e.preventDefault()
+      ;(e.shiftKey ? all[all.length - 1] : all[0]).focus()
+    }
+    addEventListener("keydown", keys)
     return () => {
       document.documentElement.style.overflow = ""
       window.lenis?.start()
-      removeEventListener("keydown", esc)
+      removeEventListener("keydown", keys)
       prev?.focus()
     }
   }, [motion, onClose])
@@ -207,9 +163,9 @@ function Funnel({ project, onClose }: { project: Project; onClose: () => void })
         aria-modal="true"
         aria-labelledby="funnel-title"
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[100dvh] w-full max-w-[560px] overflow-y-auto overscroll-contain border border-ink bg-paper md:mx-5"
+        className="max-h-[100dvh] w-full max-w-[560px] overflow-y-auto overscroll-contain rounded-t-[28px] bg-paper md:mx-5 md:rounded-[28px]"
       >
-        <Picture p={project} className="aspect-video border-b border-ink" />
+        <Picture p={project} className="aspect-video border-b border-ink/10" />
         <div className="p-5 md:p-8">
           <div className="flex items-start justify-between gap-4">
             <p className={`${label} text-soft`}>{project.tag}</p>
@@ -253,13 +209,54 @@ function Funnel({ project, onClose }: { project: Project; onClose: () => void })
   )
 }
 
+const SPAN = ["lg:col-span-7", "lg:col-span-5", "lg:col-span-5", "lg:col-span-7"]
+
+function WorkCard({ p, span, onOpen }: { p: Project & { Scene: ComponentType }; span: string; onOpen: () => void }) {
+  const dark = p.Scene === CallScene
+  return (
+    <li
+      className={`group relative flex flex-col gap-5 rounded-[28px] border p-5 transition-[border-color,transform] duration-150 ease-out has-[button:active]:scale-[0.99] md:p-6 ${span} ${dark ? "border-ink bg-ink text-paper" : "border-ink/10 bg-surface hover:border-ink/30"}`}
+    >
+      <div>
+        <p className={`${label} flex items-center gap-2 ${dark ? "text-paper/65" : "text-soft"}`}>
+          {p.live && <span aria-hidden className="size-1.5 rounded-full bg-ink" />}
+          {p.tag}
+        </p>
+        <h3 className="mt-3 pr-12 text-xl leading-tight font-semibold tracking-[-0.03em] text-balance lg:text-2xl">
+          {/* The button covers the whole card. */}
+          <button
+            type="button"
+            onClick={onOpen}
+            className="cursor-pointer text-left outline-none after:absolute after:inset-0 after:z-10 after:rounded-[28px] after:outline-offset-3 after:outline-ink focus-visible:after:outline-2"
+          >
+            {/* "e-commerce" must not break at its hyphen */}
+            {p.title.split(" ").map((w, i) => (
+              <span key={i}>
+                {i > 0 && " "}
+                <span className="whitespace-nowrap">{w}</span>
+              </span>
+            ))}
+          </button>
+        </h3>
+        <p className={`mt-1.5 max-w-[46ch] text-[15px] leading-normal ${dark ? "text-paper/75" : "text-soft"}`}>{p.text}</p>
+        <span
+          aria-hidden
+          className={`absolute top-5 right-5 grid size-10 place-items-center rounded-full transition-colors duration-150 md:top-6 md:right-6 ${dark ? "bg-paper/10 group-hover:bg-paper group-hover:text-ink" : "bg-paper group-hover:bg-ink group-hover:text-paper"}`}
+        >
+          <ArrowUpRight className="size-[18px]" strokeWidth={1.75} />
+        </span>
+      </div>
+      <p.Scene />
+    </li>
+  )
+}
+
+const cards = projects.filter((p): p is Project & { Scene: ComponentType } => !!p.Scene)
+const rows = projects.filter((p) => !p.Scene)
+
 export default function WorkIndex() {
-  const listRef = useRef<HTMLUListElement>(null)
-  const [active, setActive] = useState(0)
-  const [warm, setWarm] = useState(false) // the pictures load once a mouse reaches the section
   const [all, setAll] = useState(false)
   const [pitch, setPitch] = useState<Project | null>(null)
-  const fine = useMedia(FINE)
   const closePitch = useCallback(() => setPitch(null), [])
 
   // The page got longer or shorter, so everything below re-measures.
@@ -268,38 +265,32 @@ export default function WorkIndex() {
   }, [all])
 
   return (
-    <section id="work" onPointerEnter={() => setWarm(true)} className="scroll-mt-20 px-5 py-16 md:px-12 md:py-28 lg:grid lg:grid-cols-12 lg:gap-6">
-      <div className="lg:col-span-4">
+    <section id="work" className="scroll-mt-20 px-5 py-16 md:px-12 md:py-28">
+      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <Scramble as="h2" text="Things I built." className={dL} />
-        <p className={`${bodyL} mt-4 max-w-[24ch] text-balance text-soft`}>Pick one and I&apos;ll show you how it works.</p>
+        <p className={`${bodyL} max-w-[24ch] text-balance text-soft md:text-right`}>Pick one and I&apos;ll show you how it works.</p>
       </div>
-      <div className="mt-8 lg:col-span-8 lg:mt-0">
-        <ul ref={listRef} className="group/list border-b border-ink">
-          {projects.map((p, i) => (
-            <li
-              key={p.title}
-              hidden={!all && i >= FIRST}
-              onPointerEnter={() => setActive(i)}
-              className="border-t border-ink transition-opacity duration-200 group-hover/list:opacity-40 focus-within:opacity-100! hover:opacity-100!"
-            >
-              <button type="button" onClick={() => setPitch(p)} className={`${focus} flex w-full cursor-pointer items-center justify-between gap-4 py-3.5 text-left active:bg-press md:gap-8 md:py-4`}>
-                <span>
-                  <span className="block text-lg leading-snug font-semibold tracking-[-0.02em] sm:text-xl lg:text-2xl">{p.title}</span>
-                  <span className="mt-0.5 block text-[15px] leading-normal text-soft">{p.text}</span>
-                </span>
-                <span className={`${label} flex shrink-0 items-center gap-2 ${p.live ? "" : "max-sm:hidden"}`}>
-                  {p.live && <span aria-hidden className="size-1.5 rounded-full bg-ink" />}
-                  {p.tag}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-        <button type="button" aria-expanded={all} onClick={() => setAll(!all)} className={`${outline} mt-6`}>
-          {all ? "Show fewer" : `Show ${projects.length - FIRST} more`}
-        </button>
-      </div>
-      {fine && <Preview listRef={listRef} active={active} warm={warm} />}
+      <ul className="mt-8 grid gap-3 md:mt-12 md:grid-cols-2 md:gap-4 lg:grid-cols-12">
+        {cards.map((p, i) => (
+          <WorkCard key={p.title} p={p} span={SPAN[i]} onOpen={() => setPitch(p)} />
+        ))}
+      </ul>
+      <ul id="more-work" hidden={!all} className="mt-8 border-b border-ink/15">
+        {rows.map((p) => (
+          <li key={p.title} className="border-t border-ink/15">
+            <button type="button" onClick={() => setPitch(p)} className={`${focus} flex w-full cursor-pointer items-center justify-between gap-4 py-3.5 text-left active:bg-press md:gap-8 md:py-4`}>
+              <span>
+                <span className="block text-lg leading-snug font-semibold tracking-[-0.02em] sm:text-xl">{p.title}</span>
+                <span className="mt-0.5 block text-[15px] leading-normal text-soft">{p.text}</span>
+              </span>
+              <span className={`${label} shrink-0 max-sm:hidden`}>{p.tag}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <button type="button" aria-expanded={all} aria-controls="more-work" onClick={() => setAll(!all)} className={`${outline} mt-6`}>
+        {all ? "Show fewer" : `Show ${rows.length} more`}
+      </button>
       {pitch && <Funnel project={pitch} onClose={closePitch} />}
     </section>
   )

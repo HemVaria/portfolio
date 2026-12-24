@@ -11,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/`, priority: 1 },
     { url: `${SITE_URL}/services`, priority: 0.9 },
     ...services.map((s) => ({ url: `${SITE_URL}/services/${s.slug}`, priority: 0.9 })),
+    { url: `${SITE_URL}/problems`, priority: 0.8 },
     { url: `${SITE_URL}/reels`, priority: 0.8 },
     { url: `${SITE_URL}/work`, priority: 0.9 },
     ...caseStudies.map((c) => ({ url: `${SITE_URL}/work/${c.slug}`, priority: 0.8 })),

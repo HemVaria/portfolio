@@ -256,7 +256,7 @@ export default function Portrait() {
   }, [])
 
   return (
-    <section className="px-5 py-20 md:grid md:grid-cols-12 md:items-end md:gap-6 md:px-12 md:py-48">
+    <section id="about" className="scroll-mt-20 px-5 py-20 md:grid md:grid-cols-12 md:items-end md:gap-6 md:px-12 md:py-48">
       <div className="md:col-span-5">
         <h2 className={dL}>Hi, I&apos;m Hem.</h2>
         <p className={`${label} mt-4 text-soft`}>

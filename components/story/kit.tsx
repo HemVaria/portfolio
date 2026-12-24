@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useSyncExternalStore, type ElementType, type RefObject } from "react"
+import { useEffect, useRef, useSyncExternalStore, type ElementType } from "react"
 import gsap from "gsap"
 
 import { dXL, dL, dM, bodyL, body, mono, label, focus, book, solid, outline } from "./tokens"
@@ -107,58 +107,5 @@ export function Scramble({
         </span>
       </span>
     </Tag>
-  )
-}
-
-function useScatter(ref: RefObject<HTMLElement | null>) {
-  const motion = usePrefersMotion()
-  const fine = useMedia(FINE)
-
-  useEffect(() => {
-    const host = ref.current?.closest<HTMLElement>("a,button")
-    if (!host || !motion || !fine) return
-    const chars = ref.current!.querySelectorAll("[data-char]")
-    const r = gsap.utils.random
-    const enter = () =>
-      gsap.to(chars, {
-        x: () => r(-14, 14),
-        y: () => r(-12, 12),
-        rotation: () => r(-25, 25),
-        duration: 0.35,
-        ease: "power3.out",
-        overwrite: true,
-      })
-    const leave = () =>
-      gsap.to(chars, { x: 0, y: 0, rotation: 0, duration: 0.7, ease: "elastic.out(1,0.5)", overwrite: true })
-    host.addEventListener("pointerenter", enter)
-    host.addEventListener("pointerleave", leave)
-    return () => {
-      host.removeEventListener("pointerenter", enter)
-      host.removeEventListener("pointerleave", leave)
-      gsap.set(chars, { clearProps: "transform" })
-    }
-  }, [ref, motion, fine])
-}
-
-export function ScatterText({ text }: { text: string }) {
-  const ref = useRef<HTMLSpanElement>(null)
-  useScatter(ref)
-  return (
-    <>
-      <span className="sr-only">{text}</span>
-      <span ref={ref} aria-hidden>
-        {/* Letters scatter individually, but each word stays unbreakable so it wraps whole. */}
-        {text.split(" ").map((word, w) => (
-          <span key={w} className="whitespace-nowrap">
-            {w > 0 && " "}
-            {[...word].map((c, i) => (
-              <span key={i} data-char className="inline-block">
-                {c}
-              </span>
-            ))}
-          </span>
-        ))}
-      </span>
-    </>
   )
 }

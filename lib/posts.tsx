@@ -17,7 +17,7 @@ export const posts: Post[] = [
     title: "How to build a Meta Ads automation that never spends without approval",
     metaTitle: "Meta Ads Automation That Never Auto-Spends | Hem Varia",
     description:
-      "How I built Meta Ads automation with Claude Code and the Meta Marketing API: daily reports, recommendations and a builder that makes paused campaigns.",
+      "How I built Meta Ads automation with Claude Code and the Meta Marketing API: ad reports, recommendations and a builder that makes paused campaigns.",
     keywords: ["Meta Ads automation", "Meta Marketing API", "Claude Code", "ad reporting automation"],
     date: "2026-10-14",
     caseStudy: "meta-ads-automation",
@@ -44,9 +44,9 @@ export const posts: Post[] = [
           I built three tiers, and each tier only gets the permissions it needs.
         </p>
 
-        <h3>Tier 1: daily performance reporting</h3>
+        <h3>Tier 1: performance reporting</h3>
         <p>
-          The first tier is read only. It pulls campaign, ad set and ad level data from the Marketing API every day and
+          The first tier is read only. It pulls campaign, ad set and ad level data from the Marketing API and
           writes a clean report to a sheet. This is the tier that earns trust. If the numbers match what the team sees
           in Ads Manager, they start believing the rest of the system. If they do not match, nothing else matters.
         </p>
@@ -152,8 +152,8 @@ export const posts: Post[] = [
     title: "Automating Shopify and Shiprocket orders with a Cloudflare Worker",
     metaTitle: "Shopify and Shiprocket Automation on Workers | Hem Varia",
     description:
-      "Automating Shopify, Shiprocket and Amazon orders with a Cloudflare Worker: order classification, HMAC signed approval links and moving to webhooks.",
-    keywords: ["Shopify Shiprocket automation", "Cloudflare Workers cron", "HMAC approval webhook"],
+      "Automating Shopify, Shiprocket and Amazon orders with a Cloudflare Worker: order classification, invoices, labels, tracking, team updates and moving to webhooks.",
+    keywords: ["Shopify Shiprocket automation", "Cloudflare Workers webhook", "e-commerce order automation"],
     date: "2026-10-14",
     caseStudy: "ecommerce-order-automation",
     body: (
@@ -161,12 +161,11 @@ export const posts: Post[] = [
         <p>
           A D2C e-commerce brand I worked with sold on Shopify and Amazon and shipped through Shiprocket. Every order
           followed the same path: create the shipment, make the invoice and label, push tracking back to the
-          marketplace, email the customer. Doing that by hand across several dashboards is slow and error prone. Doing
-          all of it blindly is risky, because some orders need a person to look at them first.
+          marketplace, tell the team. Doing that by hand across several dashboards is slow and error prone.
         </p>
         <p>
-          I built a Cloudflare Worker that handles the routine orders on its own and asks a human about the rest. This
-          post covers how it classifies orders, how the signed approval links work, and why the first version, a daily
+          I built a Cloudflare Worker that handles all of that in one place. This post covers how it
+          classifies orders, how it ships them, how it keeps the team updated, and why the first version, a daily
           cron job, turned into a webhook.
         </p>
 
@@ -182,7 +181,8 @@ export const posts: Post[] = [
             <strong>Shiprocket</strong> for shipments, invoices and labels.
           </li>
           <li>
-            <strong>Resend</strong> for customer emails.
+            <strong>Microsoft Teams</strong>, <strong>SharePoint</strong> and <strong>Resend</strong> for team updates,
+            documents and order reports.
           </li>
         </ul>
         <p>
@@ -203,46 +203,25 @@ export const posts: Post[] = [
 
         <h2>Step 2: ship the standard orders</h2>
         <p>
-          For a standard order the Worker creates the shipment in Shiprocket, generates the invoice and label, writes
-          tracking back to Amazon through Codisto when the order came from there, and emails the customer through Resend.
+          For a standard order the Worker creates the shipment in Shiprocket, generates the invoice and label, and
+          writes tracking back to the store, or to Amazon through Codisto when the order came from there.
           State goes into KV so the Worker never processes the same order twice.
         </p>
 
-        <h2>Step 3: a signed one click approval link</h2>
+        <h2>Step 3: tell the team where they already work</h2>
         <p>
-          For orders that need a human, I did not want to build a dashboard with logins and sessions. The operations team
-          already lives in email. So the Worker sends an approval email with a single link. Clicking it approves the
-          order.
+          I did not want to build another dashboard for people to check. The invoice and label are saved to the team&apos;s
+          SharePoint, a message lands in Microsoft Teams, and an order report goes out by email. The same step can post to
+          Slack, WhatsApp or any other tool with an API.
         </p>
         <p>
-          The obvious risk is that anyone who can guess the URL could approve an order. The fix is to sign the link. The
-          Worker builds an HMAC signature over the order ID and an expiry time using a secret only it knows. When the
-          link is clicked, the Worker recomputes the signature and rejects anything that does not match or has expired.
-          Here is a simplified sketch of the signing step.
-        </p>
-        <pre>
-          <code>{`async function sign(orderId: string, expires: number, secret: string) {
-  const key = await crypto.subtle.importKey(
-    "raw", new TextEncoder().encode(secret),
-    { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
-  )
-  const data = new TextEncoder().encode(\`\${orderId}.\${expires}\`)
-  const sig = await crypto.subtle.sign("HMAC", key, data)
-  return btoa(String.fromCharCode(...new Uint8Array(sig)))
-    .replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/, "")
-}
-
-// Approval URL: /approve?order=<id>&exp=<unix>&sig=<signature>
-// On click: recompute sign(order, exp), compare, check exp > now.`}</code>
-        </pre>
-        <p>
-          This uses the Web Crypto API that Workers ship with, so there is no extra library. The secret lives in a
-          Worker secret, never in the code.
+          The report also shows the courier wallet balance. A low balance is a common reason a booking fails, so the team
+          sees it coming instead of finding out from a stuck order.
         </p>
 
         <h2>Why KV is enough</h2>
         <p>
-          Each order needs only a little state: has it been classified, is it waiting on approval, has it shipped. KV
+          Each order needs only a little state: has it been classified, has it shipped, have its documents been sent. KV
           stores that as a small record keyed by the order ID. There are no joins and no reports to run on it, so a key
           value store is the right size. If I needed reporting across many orders, I would reach for D1 instead.
         </p>
@@ -250,7 +229,7 @@ export const posts: Post[] = [
         <h2>Why the cron job became a webhook</h2>
         <p>
           The first version ran on a Cloudflare Workers cron trigger once a day. It pulled new orders, processed them in a
-          batch and sent approval emails. It worked, and it was the simplest thing to get running.
+          batch and sent a report. It worked, and it was the simplest thing to get running.
         </p>
         <p>
           The problem is that a daily batch means an order placed just after the run waits most of a day before anything
@@ -265,22 +244,20 @@ export const posts: Post[] = [
         <h2>If you are building one</h2>
         <ul>
           <li>Write the classification rules first. Everything else depends on them.</li>
-          <li>Sign every link that changes state, and give it an expiry.</li>
-          <li>Keep API keys and the signing secret in Worker secrets, never in code or KV.</li>
+          <li>Keep API keys in Worker secrets, never in code or KV.</li>
           <li>Make every step safe to run twice, so a retry never creates a second shipment.</li>
         </ul>
 
         <h2>What is live and what is not</h2>
         <p>
-          The standard order flow is live. Cargo orders are not shipped automatically; they still go to a person through
-          the approval link. I would rather keep a human on the unusual cases than automate them before the rules are
-          clear.
+          The standard order flow is live. Cargo orders follow their own path, because large items need different couriers
+          and paperwork.
         </p>
 
         <h2>What I would change</h2>
         <ul>
           <li>Start with webhooks from day one if the platform supports them, and keep cron only as a safety sweep.</li>
-          <li>Add a short daily digest of orders still waiting on approval, so nothing sits unnoticed.</li>
+          <li>Add a short daily digest of open orders, so nothing sits unnoticed.</li>
           <li>Write the classification rules down with the operations team before writing code, not after.</li>
         </ul>
       </>
@@ -388,7 +365,7 @@ WHERE sequence_started_at IS NULL;`}</code>
 
         <h2>The funnel around it</h2>
         <p>
-          The voice agent is one part of a bigger lead funnel the team built. It also includes PayPal payments, a website
+          The voice agent is one part of a bigger lead funnel I built. It also includes PayPal payments, a website
           audit tool that uses DataForSEO, produces a PDF report and adds AI recommendations, Loops email templates, and a
           security audit. The call is the fast first touch; the rest of the funnel gives the lead something useful to look
           at and a way to pay.

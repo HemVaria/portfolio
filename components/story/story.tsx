@@ -5,7 +5,7 @@ import Hero from "./hero"
 import Marquee from "./marquee"
 import Services from "./services"
 import WorkIndex from "./work-index"
-import AiMedia from "./ai-media"
+import AiMedia, { AiImages } from "./ai-media"
 import BeforeAfter from "./before-after"
 import Tools from "./tools"
 import Portrait from "./portrait"
@@ -19,6 +19,7 @@ export default function Story() {
         <Marquee />
         <AiMedia wall />
         <WorkIndex />
+        <AiImages />
         <Services />
         <Tools />
         <BeforeAfter />

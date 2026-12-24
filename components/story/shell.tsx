@@ -2,12 +2,15 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 import gsap from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 import { Coffee, FileText, Github, Instagram, Linkedin, Mail } from "lucide-react"
 import { CalBookingButton } from "@/components/cal-booking"
 import { CAL_LINK } from "@/lib/site"
-import { bodyL, book, dXL, focus, label, mono, ScatterText, Scramble, usePrefersMotion } from "./kit"
+import { bodyL, book, dXL, focus, label, mono, Scramble, usePrefersMotion } from "./kit"
+import { MegaNav, MenuList } from "./mega-menu"
+import { WebButton } from "./web-button"
 import OrbitBand from "./orbit-band"
 
 gsap.registerPlugin(ScrollTrigger)
@@ -31,18 +34,8 @@ const links = [
   { text: "Resume", Icon: FileText, href: "/resume.pdf" },
   { text: "Coffee", Icon: Coffee, href: "https://www.buymeacoffee.com/hehehem", before: "Buy me a " },
 ]
-// "/#id" links scroll in place on the home page and navigate there from other pages.
-const sections = [
-  { text: "Services", href: "/services", detail: "What I do" },
-  { text: "For agencies", href: "/services/white-label-agencies", detail: "White label" },
-  { text: "Projects", href: "/#work", detail: "Things I built" },
-  { text: "Case studies", href: "/work", detail: "How they work" },
-  { text: "Blog", href: "/blog", detail: "Build notes" },
-  { text: "Let's talk", href: "#talk", detail: "Say hi" },
-]
 // Menu type scales with the shorter of width and height, so the panel never overflows.
-const menuBig = "text-[clamp(1.9rem,min(5.2vw,7vh),4.75rem)] font-bold leading-[0.95] tracking-[-0.045em]"
-const menuRow = "flex items-center justify-between gap-4 border-b border-ink py-[min(1rem,1.6vh)]"
+const menuBig = "text-[clamp(1.75rem,min(4.4vw,5vh),3rem)] font-bold leading-[0.95] tracking-[-0.045em]"
 const barLink = `${focus} inline-flex h-11 items-center px-2 underline-offset-4 hover:underline`
 
 // Every way to reach me, in the menu and the footer: book first, then write, then the rest as icons.
@@ -55,17 +48,17 @@ function Contact() {
       </CalBookingButton>
       <div data-row className="grid grid-cols-2 gap-3">
         {write.map(({ text, Icon, detail, ...a }) => (
-          <a key={text} {...a} className={`${tile} min-h-14 items-center gap-3 border border-ink px-4`}>
+          <a key={text} {...a} className={`${tile} min-h-14 items-center gap-3 rounded-full border border-ink px-5`}>
             <Icon aria-hidden className="size-5 shrink-0" strokeWidth={1.75} />
             <span className="text-lg font-medium tracking-[-0.02em]">{text}</span>
             <span className={`${label} ml-auto hidden opacity-60 @2xl:block`}>{detail}</span>
           </a>
         ))}
       </div>
-      <ul data-row className="grid grid-cols-5 divide-x divide-ink border border-ink">
+      <ul data-row className="grid grid-cols-5 divide-x divide-ink rounded-[28px] border border-ink">
         {links.map(({ text, Icon, before, href }) => (
-          <li key={text}>
-            <a href={href} {...ext} className={`${tile} min-h-[4.75rem] flex-col items-center justify-center gap-2.5 @min-[52rem]:min-h-14 @min-[52rem]:flex-row`}>
+          <li key={text} className="group">
+            <a href={href} {...ext} className={`${tile} group-first:rounded-l-[27px] group-last:rounded-r-[27px] min-h-[4.75rem] flex-col items-center justify-center gap-2.5 @min-[52rem]:min-h-14 @min-[52rem]:flex-row`}>
               <Icon aria-hidden className="size-[22px] shrink-0" strokeWidth={1.75} />
               <span className={`${mono} text-[min(11px,3vw)] font-medium uppercase @lg:tracking-[0.14em]`}>
                 {before && <span className="sr-only @min-[52rem]:not-sr-only">{before}</span>}
@@ -82,6 +75,7 @@ function Contact() {
 // Navigation that opens into the same link rows as the footer.
 export function Menu() {
   const [open, setOpen] = useState(false)
+  const [mega, setMega] = useState(false)
   const panel = useRef<HTMLDivElement>(null)
   const progress = useRef<HTMLSpanElement>(null)
   const motion = usePrefersMotion()
@@ -119,7 +113,7 @@ export function Menu() {
 
   const close = () => setOpen(false)
   // A section on this page: close first (which unlocks page scroll), then glide to it.
-  // Anything else (another page, or a home section from another page) navigates normally.
+  // "/#id" links scroll in place on the home page. Anything else (another page, or a home section from another page) navigates normally.
   const go = (e: React.MouseEvent, href: string) => {
     const hash = href.slice(href.indexOf("#"))
     const el = href.includes("#") && (href.startsWith("#") || location.pathname === "/") ? document.querySelector<HTMLElement>(hash) : null
@@ -133,46 +127,57 @@ export function Menu() {
   }
   return (
     <>
+      {/* Dims the page behind an open panel. */}
+      <div aria-hidden className={`pointer-events-none fixed inset-0 z-30 hidden bg-ink/25 transition-opacity duration-200 ease-out lg:block ${mega ? "opacity-100" : "opacity-0"}`} />
       {/* Floating liquid-glass bar: no borders, just blur, a light rim and a sheen. */}
       <header className="pointer-events-none fixed inset-x-0 top-3 z-40 flex justify-center px-3 md:top-4">
-        <div className="pointer-events-auto relative flex h-14 w-full max-w-[880px] items-center justify-between gap-3 overflow-hidden rounded-full bg-white/80 pr-2 pl-2 shadow-[0_10px_40px_-10px_rgba(17,17,17,0.18),inset_0_1px_0_rgba(255,255,255,0.8),inset_0_-1px_0_rgba(255,255,255,0.3)] ring-1 ring-white/60 backdrop-blur-xl backdrop-saturate-150">
+        <div className="pointer-events-auto relative flex h-14 w-full max-w-[880px] items-center justify-between gap-3 rounded-full bg-white/80 px-2 lg:grid lg:max-w-[1080px] lg:grid-cols-[1fr_auto_1fr] shadow-[0_10px_40px_-10px_rgba(17,17,17,0.18),inset_0_1px_0_rgba(255,255,255,0.8),inset_0_-1px_0_rgba(255,255,255,0.3)] ring-1 ring-white/60 backdrop-blur-xl backdrop-saturate-150">
           <span
             aria-hidden
-            className="pointer-events-none absolute inset-0 bg-[linear-gradient(115deg,rgba(255,255,255,0.55)_0%,rgba(255,255,255,0)_38%,rgba(255,255,255,0)_62%,rgba(255,255,255,0.3)_100%)]"
+            className="pointer-events-none absolute inset-0 rounded-full bg-[linear-gradient(115deg,rgba(255,255,255,0.55)_0%,rgba(255,255,255,0)_38%,rgba(255,255,255,0)_62%,rgba(255,255,255,0.3)_100%)]"
           />
-          <Link
-            href="/"
-            aria-label="Hem Varia, home"
-            className={`${focus} relative block size-10 rounded-full transition-transform duration-300 hover:scale-105`}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/avatar.webp"
-              alt=""
-              width={40}
-              height={40}
-              className="size-10 rounded-full object-cover ring-2 ring-white/80 transition-shadow hover:ring-ink"
-            />
-          </Link>
+          <div className="relative flex items-center gap-3">
+            <Link
+              href="/"
+              aria-label="Hem Varia, home"
+              className={`${focus} relative block size-10 rounded-full transition-transform duration-300 hover:scale-105`}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/avatar.webp"
+                alt=""
+                width={40}
+                height={40}
+                className="size-10 rounded-full object-cover ring-2 ring-white/80 transition-shadow hover:ring-ink"
+              />
+            </Link>
+            <p className={`${label} hidden items-center gap-3 whitespace-nowrap md:flex`}>
+              <span aria-hidden className="relative flex size-2">
+                <span className="absolute inset-0 animate-ping rounded-full bg-ink opacity-40 motion-reduce:animate-none" />
+                <span className="relative size-2 rounded-full bg-ink" />
+              </span>
+              <Status />
+              <span aria-hidden className="text-ink/30 lg:hidden">/</span>
+              <span className="text-soft lg:hidden">
+                <Clock />
+              </span>
+            </p>
+          </div>
 
-          <p className={`${label} relative hidden items-center gap-3 md:flex`}>
-            <span aria-hidden className="relative flex size-2">
-              <span className="absolute inset-0 animate-ping rounded-full bg-ink opacity-40 motion-reduce:animate-none" />
-              <span className="relative size-2 rounded-full bg-ink" />
-            </span>
-            <Status />
-            <span aria-hidden className="text-ink/30">/</span>
-            <span className="text-soft">
-              <Clock />
-            </span>
-          </p>
+          <MegaNav go={go} onOpenChange={setMega} />
+          <CalBookingButton
+            calLink={CAL_LINK}
+            className={`${label} ${focus} relative hidden h-10 cursor-pointer items-center gap-2 justify-self-end rounded-full bg-signal px-5 text-white transition-[transform,background-color] duration-150 ease-out hover:bg-[#c2330a] active:scale-[0.97] lg:inline-flex`}
+          >
+            Book a call <span aria-hidden>→</span>
+          </CalBookingButton>
 
           <button
             type="button"
             aria-expanded={open}
             aria-controls="menu"
             onClick={() => setOpen(true)}
-            className={`${label} ${focus} group relative flex h-10 items-center gap-3 rounded-full bg-ink pr-4 pl-5 text-paper transition-[transform,background-color] duration-150 ease-out hover:bg-ink/80 active:scale-[0.97]`}
+            className={`${label} ${focus} group relative flex h-10 items-center gap-3 rounded-full bg-ink pr-4 pl-5 text-paper lg:hidden transition-[transform,background-color] duration-150 ease-out hover:bg-ink/80 active:scale-[0.97]`}
           >
             Menu
             <span aria-hidden className="flex w-4 flex-col gap-[5px]">
@@ -206,16 +211,7 @@ export function Menu() {
           </div>
           {/* Sized by viewport height too, so every row fits on short screens. */}
           <nav aria-label="Main" className="mt-6 grid flex-1 content-start gap-8 md:mt-[4vh] md:grid-cols-2 md:gap-16">
-            <ul>
-              {sections.map((s) => (
-                <li key={s.text} data-row className={`${menuRow} first:border-t`}>
-                  <a href={s.href} onClick={(e) => go(e, s.href)} className={`${menuBig} ${focus} inline-flex min-h-11 items-center text-left active:opacity-60 motion-reduce:hover:underline`}>
-                    <ScatterText text={s.text} />
-                  </a>
-                  <span className={`${label} text-soft`}>{s.detail}</span>
-                </li>
-              ))}
-            </ul>
+            <MenuList go={go} rowClass={menuBig} />
             <Contact />
           </nav>
         </div>
@@ -270,6 +266,11 @@ export function Footer() {
         <p className={`${bodyL} mt-6 max-w-[38ch] text-balance text-soft`}>
           Got a task your team repeats every week? Tell me about it.
         </p>
+        {usePathname() !== "/problems" && (
+          <div className="mt-8">
+            <WebButton href="/problems" label="Get started →" />
+          </div>
+        )}
         <div className="mt-10 md:mt-16 md:w-2/3">
           <Contact />
           <CalBookingButton
@@ -309,7 +310,7 @@ export default function PageShell({ children }: { children: ReactNode }) {
   return (
     <div
       id="top"
-      className="min-h-screen bg-paper font-(family-name:--font-story-sans) text-ink [-webkit-tap-highlight-color:transparent] selection:bg-signal selection:text-ink [&_a]:touch-manipulation [&_button]:touch-manipulation"
+      className="min-h-screen bg-paper font-(family-name:--font-story-sans) text-ink [-webkit-tap-highlight-color:transparent] selection:bg-signal selection:text-white [&_a]:touch-manipulation [&_button]:touch-manipulation"
     >
       <Menu />
       {children}

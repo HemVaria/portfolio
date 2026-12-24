@@ -16,7 +16,7 @@ function loadCal() {
   calReady ??= getCalApi({ namespace: "booking" }).then((cal) => {
     cal("ui", {
       theme: "light",
-      styles: { branding: { brandColor: "#fa4616" } },
+      styles: { branding: { brandColor: "#d93a0c" } },
       hideEventTypeDetails: false,
     })
     return cal

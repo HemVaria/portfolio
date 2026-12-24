@@ -10,7 +10,7 @@ const ROWS = [
   // what gets made
   ["Websites", "Shopify stores", "Redesigns", "Web apps", "AI product reels", "Carousels", "Landing pages"],
   // what then runs on its own
-  ["Order shipping", "Lead follow-up calls", "Meta Ads", "Invoices", "Instagram replies", "SEO research", "Blog publishing"],
+  ["E-commerce orders", "Lead follow-up calls", "Meta Ads", "Invoices", "Instagram replies", "SEO research", "Blog publishing"],
 ]
 
 // Two rows: what I build, then what I automate. They drift on their own; scrolling speeds them up

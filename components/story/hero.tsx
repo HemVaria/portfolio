@@ -140,8 +140,8 @@ export default function Hero() {
         </p>
         {/* Proof, from the live case studies in lib/work.ts. Keep it to true, current facts. */}
         <p className="max-w-[44ch] text-[15px] leading-normal text-soft">
-          <span className="text-ink">Live now:</span> orders that ship themselves, leads called within seconds of
-          signup, and GST invoicing for small businesses.
+          <span className="text-ink">Live now:</span> e-commerce orders that ship themselves, with invoices and
+          tracking done, and GST invoicing for small businesses.
         </p>
         <div data-agent="Follow-up" className="flex flex-col gap-2 md:flex-row">
           <span data-point="Follow-up" className="flex flex-col">

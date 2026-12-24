@@ -29,16 +29,16 @@ export const caseStudies: CaseStudy[] = [
     h1: "Meta Ads automation that reports, recommends and never spends without approval",
     metaTitle: "Meta Ads Automation with Claude Code | Hem Varia",
     description:
-      "Case study: Claude Code skills on the Meta Marketing API for daily ad reporting, optimization ideas and a campaign builder that waits for human approval.",
+      "Case study: Claude Code skills on the Meta Marketing API for ad reporting, optimization ideas and a campaign builder that waits for human approval.",
     summary:
-      "Claude Code skills on the Meta Marketing API that report on ads daily, suggest optimizations and build campaigns that stay paused until a person approves them.",
-    card: "Daily Meta Ads reports, optimization ideas and a campaign builder that never spends without approval.",
+      "Claude Code skills on the Meta Marketing API that report on ads, suggest optimizations and build campaigns that stay paused until a person approves them.",
+    card: "Clear Meta Ads reports, optimization ideas and a campaign builder that never spends without approval.",
     status: "built and tested",
     stack: ["Claude Code", "Meta Marketing API", "Google Sheets", "ffmpeg", "faster-whisper"],
     problem:
       "A D2C e-commerce brand ran its Meta ads by hand: pulling numbers from Ads Manager, deciding what to change and building each campaign in the UI. That work repeats every day and is easy to get wrong. The brand wanted help with all three jobs without giving software the power to spend money on its own.",
     built: [
-      "Tier 1: a daily performance report that pulls campaign data from the Meta Marketing API into Google Sheets.",
+      "Tier 1: a performance report that pulls campaign data from the Meta Marketing API into Google Sheets.",
       "Tier 2: optimization recommendations based on that data, written for a person to review.",
       "Tier 3: a campaign builder that always creates campaigns paused with zero spend, so a human approves before any money moves.",
       "Video ad support in the builder, using ffmpeg for processing and faster-whisper for transcripts.",
@@ -46,7 +46,7 @@ export const caseStudies: CaseStudy[] = [
       "Later additions: a dedicated optimization skill and a daily email brief routine.",
     ],
     flow: [
-      { kind: "trigger", label: "Daily run", detail: "A Claude Code skill starts the reporting routine" },
+      { kind: "trigger", label: "Report run", detail: "A Claude Code skill starts the reporting routine" },
       { kind: "step", label: "Pull data", detail: "Meta Marketing API to Google Sheets" },
       { kind: "step", label: "Recommend", detail: "Optimization ideas for a person to read" },
       { kind: "step", label: "Build campaign", detail: "Created paused, zero spend" },
@@ -68,7 +68,7 @@ export const caseStudies: CaseStudy[] = [
       },
     ],
     result: [
-      "The team gets a daily performance report and a daily email brief without opening Ads Manager.",
+      "The team gets a clear performance report and an email brief without digging through Ads Manager.",
       "New campaigns, including video ads, are built by the tool and wait in a paused state for review.",
       "The system works across multiple ad accounts and has been handed over to the team that uses it.",
     ],
@@ -82,53 +82,53 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "ecommerce-order-automation",
     title: "E-commerce Order and Shipping Automation",
-    h1: "Shopify, Shiprocket and Amazon order automation on a Cloudflare Worker",
+    h1: "Full e-commerce automation: invoices, shipping, tracking and team updates in one place",
     metaTitle: "Shopify and Shiprocket Order Automation | Hem Varia",
     description:
-      "Case study: a Cloudflare Worker that classifies orders, creates shipments, sends signed approval links and writes tracking back to Amazon.",
+      "Case study: full e-commerce automation for Shopify and Amazon. Invoices, labels, courier booking, tracking and team updates, all in one.",
     summary:
-      "A Cloudflare Worker that sorts incoming orders, creates shipments, asks a person to approve the unusual ones and keeps every channel updated.",
-    card: "A Cloudflare Worker that ships standard orders on its own and asks a human about the rest.",
+      "From new order to delivery, all in one: invoices, shipping labels, courier booking, tracking and updates to the team where they already work.",
+    card: "Invoices, shipping, tracking and updates. The whole order process, running in one place.",
     status: "live",
-    stack: ["Cloudflare Workers", "Cloudflare KV", "Shopify", "Shiprocket", "Resend"],
+    stack: ["Cloudflare Workers", "Cloudflare KV", "Shopify", "Shiprocket", "Microsoft Teams", "SharePoint", "Resend"],
     problem:
-      "A D2C e-commerce brand sold on Shopify and Amazon and shipped through Shiprocket. Every order needed the same steps across several dashboards: create the shipment, generate the invoice and label, update tracking and email the customer. Some orders need a person to look at them first, so full automation without a check was not an option.",
+      "A D2C e-commerce brand sold on Shopify and Amazon and shipped through Shiprocket. Every order needed the same steps across several dashboards: create the shipment, generate the invoice and label, update tracking and tell the team. The brand wanted all of it handled in one place, without copying anything by hand.",
     built: [
       "A Cloudflare Worker that classifies each order as standard or cargo.",
       "Automatic shipment creation in Shiprocket for orders that are safe to ship.",
-      "A signed (HMAC) one click approval link, sent to the operations team for orders that need a human.",
-      "Tracking written back to Amazon through Codisto, plus invoice and label generation.",
-      "Customer emails sent through Resend, with state kept in Cloudflare KV.",
-      "A move from a daily cron job to a webhook approach, tested with the operations team first.",
+      "Invoices and shipping labels made for each order and saved to the team's SharePoint.",
+      "Tracking written back to Shopify, and to Amazon through Codisto.",
+      "Updates where the team already works: messages in Microsoft Teams and an order report by email.",
+      "Alerts when the courier wallet runs low, and a switch to pause the automation.",
     ],
     flow: [
       { kind: "trigger", label: "New order", detail: "Shopify or Amazon (via Codisto)" },
       { kind: "step", label: "Classify", detail: "Standard or cargo" },
-      { kind: "approval", label: "Signed approval link", detail: "HMAC link for orders that need a human" },
-      { kind: "step", label: "Create shipment", detail: "Shiprocket, invoice and label" },
-      { kind: "output", label: "Updates sent", detail: "Tracking to Amazon, email via Resend" },
+      { kind: "step", label: "Book the courier", detail: "Shipment created in Shiprocket" },
+      { kind: "step", label: "Make the paperwork", detail: "Invoice and shipping label" },
+      { kind: "output", label: "Updates sent", detail: "Tracking to the store, message to the team" },
     ],
     decisions: [
       {
-        title: "Signed links instead of a login",
-        body: "Approvers click one link from their inbox. The link carries an HMAC signature, so the Worker can trust it without building a dashboard or user accounts.",
+        title: "Updates where the team already is",
+        body: "Nobody has to learn a new dashboard. Order updates and documents arrive in Microsoft Teams, SharePoint and email. For another business, the same updates can go to the tools they already use.",
       },
       {
         title: "From daily cron to webhooks",
         body: "The first version ran once a day, which meant orders waited for the next run. Moving to webhooks lets each order start its flow when it arrives.",
       },
       {
-        title: "Only standard orders run unattended",
-        body: "Standard orders follow a known path, so they ship on their own. Anything outside that path goes to a person. Cargo orders are not shipped automatically.",
+        title: "Each order takes the right path",
+        body: "Standard orders follow a known path, so they ship on their own. Large items take a separate cargo path, because they need different couriers and paperwork.",
       },
     ],
     result: [
-      "The standard order flow is live: shipments, invoices, labels, tracking and customer emails happen without manual steps.",
-      "Orders that need a decision reach the operations team as a single signed approval link.",
+      "Standard orders ship themselves: shipment, invoice, label and tracking happen without manual steps.",
+      "The team gets the documents and updates in the tools they already use, instead of checking several dashboards.",
     ],
     next: [
-      "Add a daily summary of orders that are waiting on approval.",
-      "Extend automatic shipping to cargo orders once the rules for them are settled with the operations team.",
+      "Add more sales channels and couriers as the brand grows.",
+      "Add a short daily summary of open orders.",
     ],
     relatedWork: ["meta-ads-automation", "ai-voice-sales-agent"],
     relatedPost: "shopify-shiprocket-automation-cloudflare-worker",
@@ -143,7 +143,7 @@ export const caseStudies: CaseStudy[] = [
     summary:
       "A Vapi voice agent that calls hot leads within seconds of signup, logs what happened and starts the matching email sequence.",
     card: "A Vapi voice agent that calls new leads in seconds and starts the right follow-up emails.",
-    status: "live",
+    status: "built and tested",
     stack: ["Vapi", "Cloudflare Workers", "Cloudflare D1", "Loops", "PayPal"],
     problem:
       "A US small-business web agency got signups from people who were ready to talk, but follow up depended on someone being free to call. Leads cool off fast. The agency wanted every hot lead called right away and followed up with the right message based on how the call went.",
@@ -176,9 +176,9 @@ export const caseStudies: CaseStudy[] = [
       },
     ],
     result: [
-      "The voice agent is live and calls hot leads within seconds of signup.",
+      "The voice agent calls new leads within seconds of signup, texts a payment link or books a callback.",
       "Every call outcome is stored, and the matching email sequence starts on its own.",
-      "The agent is one part of a live funnel that also takes payments and runs website audits.",
+      "The agent is one part of a funnel that also takes payments and runs website audits.",
     ],
     next: [
       "Review call outcomes with the sales team to tune the agent's script.",
